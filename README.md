@@ -1,5 +1,7 @@
 # ⚽ Gestionale Asta Fantacalcio
 
+![Gestionale Asta Fantacalcio](social-preview.png)
+
 ![GitHub Pages](https://img.shields.io/badge/demo-live-2F7D52?style=flat-square)
 ![License: MIT](https://img.shields.io/badge/license-MIT-C77F1F?style=flat-square)
 ![No build step](https://img.shields.io/badge/dipendenze-zero-2E6CA6?style=flat-square)
