@@ -1,0 +1,1580 @@
+<title>Plancia Asta Fantacalcio</title>
+<style>
+  :root{
+    --bg:#F5F6F0; --bg-elevated:#FFFFFF; --bg-sunken:#EDEEE6;
+    --text:#1B231D; --text-muted:#5C6760; --border:#DCDFD5;
+    --accent:#C77F1F; --accent-soft:#F1DCB0; --accent-text:#3D2A08;
+    --grp-por:#B5872A; --grp-dif:#2F7D52; --grp-cc:#2E6CA6; --grp-trq:#7A4FB0; --grp-att:#B23B3B;
+    --good:#2F7D52; --warn:#C77F1F; --critical:#B23B3B;
+    --shadow: 0 1px 2px rgba(20,25,18,0.06), 0 4px 14px rgba(20,25,18,0.05);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#10140F; --bg-elevated:#171D15; --bg-sunken:#0B0E0A;
+      --text:#EDEFE7; --text-muted:#9AA599; --border:#2A322A;
+      --accent:#E8A33D; --accent-soft:#3A2D14; --accent-text:#FCEBC7;
+      --grp-por:#D9A03C; --grp-dif:#4FAE7A; --grp-cc:#5A9BD6; --grp-trq:#A47FE0; --grp-att:#DE6363;
+      --good:#4FAE7A; --warn:#E8A33D; --critical:#DE6363;
+      --shadow: 0 1px 2px rgba(0,0,0,0.35), 0 8px 24px rgba(0,0,0,0.35);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#10140F; --bg-elevated:#171D15; --bg-sunken:#0B0E0A;
+    --text:#EDEFE7; --text-muted:#9AA599; --border:#2A322A;
+    --accent:#E8A33D; --accent-soft:#3A2D14; --accent-text:#FCEBC7;
+    --grp-por:#D9A03C; --grp-dif:#4FAE7A; --grp-cc:#5A9BD6; --grp-trq:#A47FE0; --grp-att:#DE6363;
+    --good:#4FAE7A; --warn:#E8A33D; --critical:#DE6363;
+    --shadow: 0 1px 2px rgba(0,0,0,0.35), 0 8px 24px rgba(0,0,0,0.35);
+    color-scheme: dark;
+  }
+  :root[data-theme="light"]{
+    --bg:#F5F6F0; --bg-elevated:#FFFFFF; --bg-sunken:#EDEEE6;
+    --text:#1B231D; --text-muted:#5C6760; --border:#DCDFD5;
+    --accent:#C77F1F; --accent-soft:#F1DCB0; --accent-text:#3D2A08;
+    --grp-por:#B5872A; --grp-dif:#2F7D52; --grp-cc:#2E6CA6; --grp-trq:#7A4FB0; --grp-att:#B23B3B;
+    --good:#2F7D52; --warn:#C77F1F; --critical:#B23B3B;
+    --shadow: 0 1px 2px rgba(20,25,18,0.06), 0 4px 14px rgba(20,25,18,0.05);
+    color-scheme: light;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; background:var(--bg); color:var(--text);
+    font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; }
+  .num{ font-family:"Cascadia Mono","Consolas","SFMono-Regular",Menlo,monospace; font-variant-numeric:tabular-nums; }
+  .eyebrow{ text-transform:uppercase; letter-spacing:.1em; font-size:.66rem; font-weight:700; color:var(--text-muted); }
+  h1,h2,h3{ text-wrap:balance; margin:0; }
+  .wrap{ max-width:1400px; margin:0 auto; padding:0 22px 70px; }
+
+  .masthead{ position:sticky; top:0; z-index:30; background:var(--bg); border-bottom:1px solid var(--border); padding:14px 0 12px; margin-bottom:18px; }
+  .masthead-row{ display:flex; align-items:flex-end; justify-content:space-between; gap:18px; flex-wrap:wrap; max-width:1400px; margin:0 auto; padding:0 22px; }
+  .brand{ display:flex; flex-direction:column; gap:3px; }
+  .brand-title{ font-size:1.35rem; font-weight:800; letter-spacing:.01em; }
+  .brand-title .accent{ color:var(--accent); }
+  .brand-sub{ font-size:.72rem; color:var(--text-muted); font-weight:600; }
+  .team-name-input{ background:transparent; border:none; color:var(--text); font-size:.85rem; font-weight:700;
+    padding:0; width:200px; border-bottom:1px dashed var(--border); margin-top:2px; }
+  .team-name-input:focus{ outline:none; border-bottom-color:var(--accent); }
+
+  .scoreboard{ display:flex; gap:8px; flex-wrap:wrap; }
+  .stat-tile{ background:var(--bg-elevated); border:1px solid var(--border); border-radius:10px; padding:7px 13px; min-width:88px; box-shadow:var(--shadow); }
+  .stat-tile .eyebrow{ margin-bottom:1px; }
+  .stat-tile .val{ font-size:1.2rem; font-weight:700; line-height:1.1; }
+  .stat-tile.hero{ background:var(--accent-soft); border-color:var(--accent); }
+  .stat-tile.hero .val{ color:var(--accent-text); }
+  .stat-tile.crit .val{ color:var(--critical); }
+
+  .board{ display:grid; grid-template-columns: 1fr 360px; gap:18px; align-items:start; }
+  @media (max-width: 1080px){ .board{ grid-template-columns:1fr; } }
+
+  .panel{ background:var(--bg-elevated); border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow); overflow:hidden; margin-bottom:16px; }
+  .panel-head{ display:flex; align-items:center; justify-content:space-between; padding:12px 15px 9px; border-bottom:1px solid var(--border); gap:10px; flex-wrap:wrap; }
+  .panel-head h2{ font-size:.94rem; font-weight:800; }
+  .panel-body{ padding:12px 15px 14px; }
+
+  details.ref{ background:var(--bg-elevated); border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow); margin-bottom:16px; overflow:hidden; }
+  details.ref summary{ cursor:pointer; padding:11px 15px; font-weight:800; font-size:.85rem; list-style:none; display:flex; align-items:center; gap:8px; }
+  details.ref summary::-webkit-details-marker{ display:none; }
+  details.ref summary::before{ content:"▸"; color:var(--accent); transition:transform .15s ease; display:inline-block; }
+  details.ref[open] summary::before{ transform:rotate(90deg); }
+  details.ref .ref-body{ padding:0 15px 15px; }
+
+  /* setup */
+  details.setup{ background:var(--bg-elevated); border:1px solid var(--accent); box-shadow:var(--shadow); margin-bottom:16px; overflow:hidden; border-radius:12px; }
+  details.setup summary{ cursor:pointer; padding:12px 15px; font-weight:800; font-size:.86rem; display:flex; align-items:center; gap:8px; list-style:none; color:var(--accent-text); background:var(--accent-soft); }
+  details.setup summary::-webkit-details-marker{ display:none; }
+  details.setup summary::before{ content:"⚙"; color:var(--accent-text); }
+  .setup-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; padding:14px 15px 6px; }
+  .setup-grid.roster{ grid-template-columns:repeat(4,1fr); max-width:420px; }
+  .field label{ display:block; font-size:.68rem; color:var(--text-muted); margin-bottom:3px; font-weight:600; }
+  .field input, .field select{ width:100%; background:var(--bg-sunken); border:1px solid var(--border); color:var(--text);
+    border-radius:7px; padding:6px 8px; font-size:.8rem; font-family:inherit; }
+  .field input:focus, .field select:focus{ outline:2px solid var(--accent); outline-offset:1px; }
+  .setup-hint{ padding:6px 15px 14px; font-size:.7rem; color:var(--text-muted); }
+  textarea.notes-area{ width:100%; min-height:90px; background:var(--bg-sunken); border:1px solid var(--border); color:var(--text);
+    border-radius:8px; padding:9px 10px; font-size:.82rem; font-family:inherit; resize:vertical; }
+
+  /* group chip */
+  .grp-chip{ display:inline-flex; align-items:center; justify-content:center; padding:2px 6px; border-radius:5px; font-size:.64rem; font-weight:800; color:#fff; flex:none; letter-spacing:.02em; }
+  .grp-por{ background:var(--grp-por); } .grp-dif{ background:var(--grp-dif); }
+  .grp-cc{ background:var(--grp-cc); } .grp-trq{ background:var(--grp-trq); } .grp-att{ background:var(--grp-att); }
+
+  /* coverage bars */
+  .rolebar-row{ display:grid; grid-template-columns:52px 1fr 46px 58px; align-items:center; gap:8px; font-size:.76rem; padding:3px 0; }
+  .rolebar-track{ height:7px; border-radius:5px; background:var(--bg-sunken); overflow:hidden; border:1px solid var(--border); }
+  .rolebar-fill{ height:100%; border-radius:5px; }
+  .rolebar-count{ text-align:right; color:var(--text-muted); font-size:.7rem; }
+  .rolebar-status{ font-size:.62rem; font-weight:800; letter-spacing:.03em; text-align:right; }
+  .st-ok{ color:var(--good); } .st-manca{ color:var(--text-muted); }
+
+  /* slot table */
+  .table-scroll{ overflow-x:auto; }
+  table.slots{ width:100%; border-collapse:collapse; font-size:.78rem; min-width:880px; }
+  table.slots th{ text-align:left; font-size:.63rem; text-transform:uppercase; letter-spacing:.05em; color:var(--text-muted); padding:0 7px 6px; font-weight:700; position:sticky; top:0; background:var(--bg-elevated); }
+  table.slots td{ padding:6px 7px; border-top:1px solid var(--border); vertical-align:middle; }
+  tr.section-row td{ background:var(--bg-sunken); font-weight:800; font-size:.68rem; text-transform:uppercase; letter-spacing:.06em; color:var(--text-muted); padding:6px 7px; }
+  tr.filled td{ background:color-mix(in srgb, var(--good) 8%, transparent); }
+  tr.over-max td{ background:color-mix(in srgb, var(--critical) 8%, transparent); }
+  .slot-n{ color:var(--text-muted); font-size:.7rem; width:20px; }
+  .plan-name{ font-weight:600; }
+  .plan-alt{ color:var(--text-muted); font-size:.72rem; }
+  .max-val{ color:var(--text-muted); }
+  .max-val.replanned{ color:var(--accent); font-weight:800; }
+  .target-input{ width:130px; background:var(--bg-sunken); border:1px solid var(--border); color:var(--text); border-radius:6px; padding:4px 6px; font-size:.78rem; font-family:inherit; font-weight:600; }
+  .role-input{ width:80px; background:var(--bg-sunken); border:1px solid var(--border); color:var(--text); border-radius:6px; padding:4px 6px; font-size:.72rem; font-family:inherit; }
+  .num-input{ width:50px; background:var(--bg-sunken); border:1px solid var(--border); color:var(--text); border-radius:6px; padding:4px 5px; font-size:.78rem; font-family:inherit; }
+  .paid-input{ width:56px; background:var(--bg-sunken); border:1px solid var(--accent); color:var(--text); border-radius:6px; padding:4px 5px; font-size:.78rem; font-family:inherit; font-weight:700; }
+
+  .offer-input{ width:48px; background:var(--bg-sunken); border:1px solid var(--border); color:var(--text); border-radius:6px; padding:3px 5px; font-size:.75rem; font-family:inherit; }
+  .fascia-badge{ font-size:.62rem; font-weight:800; padding:2px 7px; border-radius:20px; border:1px solid var(--border); color:var(--text-muted); white-space:nowrap; display:inline-block; }
+  .fascia-badge.ok{ color:var(--good); border-color:var(--good); background:color-mix(in srgb, var(--good) 10%, transparent); }
+  .fascia-badge.rilancio{ color:var(--warn); border-color:var(--warn); background:color-mix(in srgb, var(--warn) 10%, transparent); }
+  .fascia-badge.stop{ color:var(--critical); border-color:var(--critical); background:color-mix(in srgb, var(--critical) 10%, transparent); }
+
+  table.ref-table td.fascia-cell{ white-space:nowrap; }
+  .fascia-scale-row{ display:grid; grid-template-columns:150px 1fr; gap:10px; align-items:baseline; padding:6px 0; border-top:1px solid var(--border); font-size:.79rem; }
+  .fascia-scale-row:first-child{ border-top:none; }
+
+  .price-cell{ font-weight:700; }
+
+  /* rules panel */
+  .rules-list{ display:flex; flex-direction:column; gap:8px; }
+  .rule-item{ display:flex; gap:9px; align-items:flex-start; font-size:.8rem; line-height:1.4; }
+  .rule-num{ flex:none; width:20px; height:20px; border-radius:50%; background:var(--accent-soft); color:var(--accent-text); font-size:.68rem; font-weight:800; display:flex; align-items:center; justify-content:center; margin-top:1px; }
+
+  /* generic ref table */
+  table.ref-table{ width:100%; border-collapse:collapse; font-size:.75rem; }
+  table.ref-table th{ text-align:left; font-size:.62rem; text-transform:uppercase; letter-spacing:.04em; color:var(--text-muted); padding:0 6px 5px; font-weight:700; }
+  table.ref-table td{ padding:5px 6px; border-top:1px solid var(--border); }
+  .note-col{ color:var(--text-muted); font-size:.71rem; }
+
+  /* search */
+  .search-box{ width:100%; background:var(--bg-sunken); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:8px 10px; font-size:.82rem; font-family:inherit; margin-bottom:10px; }
+  .search-box:focus{ outline:2px solid var(--accent); outline-offset:1px; }
+  .search-results{ max-height:340px; overflow-y:auto; }
+  .search-hint{ color:var(--text-muted); font-size:.72rem; padding:8px 2px; }
+
+  table.ref-table input.riv-input{ width:100%; background:transparent; border:none; color:var(--text); font:inherit; font-size:.75rem; padding:2px 3px; border-radius:5px; }
+  table.ref-table input.riv-input:focus{ outline:2px solid var(--accent); outline-offset:0; background:var(--bg-sunken); }
+  table.ref-table input.riv-name{ font-weight:700; }
+  .riv-perslot{ font-weight:700; }
+  .riv-perslot.low{ color:var(--critical); }
+  .riv-perslot.mid{ color:var(--warn); }
+  .riv-perslot.ok{ color:var(--good); }
+
+  tr.called-row td{ opacity:.45; text-decoration:line-through; }
+  tr.called-row td:first-child{ text-decoration:none; opacity:1; }
+
+  .lpr-controls{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:6px 0 10px; }
+  .lpr-select{ background:var(--bg-sunken); border:1px solid var(--border); color:var(--text); border-radius:7px; padding:6px 9px; font-size:.78rem; font-family:inherit; }
+  .lpr-select:focus{ outline:2px solid var(--accent); outline-offset:1px; }
+  .lpr-check{ display:flex; align-items:center; gap:6px; font-size:.75rem; color:var(--text-muted); }
+  .lpr-scroll{ max-height:420px; overflow-y:auto; }
+
+  .replan-controls{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  button.plain.accent-btn{ background:var(--accent-soft); border-color:var(--accent); color:var(--accent-text); }
+  button.plain.accent-btn:hover{ background:var(--accent); }
+  button.plain.small{ padding:4px 9px; font-size:.68rem; flex:none; }
+
+  .reminder-banner{ display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--accent-soft); border:1px solid var(--accent); color:var(--accent-text);
+    border-radius:8px; padding:8px 10px; font-size:.75rem; font-weight:700; margin-bottom:10px; }
+
+  .footer-actions{ display:flex; justify-content:space-between; align-items:center; margin-top:20px; padding-top:14px; border-top:1px solid var(--border); flex-wrap:wrap; gap:10px; }
+  .footer-actions .hint{ font-size:.71rem; color:var(--text-muted); }
+  button.plain{ font-family:inherit; cursor:pointer; border-radius:7px; border:1px solid var(--border); background:var(--bg-sunken); color:var(--text); padding:7px 12px; font-size:.78rem; font-weight:700; }
+  button.plain:hover{ border-color:var(--accent); }
+
+  /* tabs */
+  .tabbar{ display:flex; gap:6px; margin-bottom:18px; }
+  .tab-btn{ font-family:inherit; cursor:pointer; border:1px solid var(--border); background:var(--bg-elevated); color:var(--text-muted);
+    padding:8px 16px; font-size:.8rem; font-weight:800; border-radius:8px; box-shadow:var(--shadow); }
+  .tab-btn.active{ background:var(--accent); border-color:var(--accent); color:var(--accent-text); }
+  .tab-btn:hover:not(.active){ color:var(--text); border-color:var(--accent); }
+
+  /* pitch */
+  .pitch{
+    background:
+      repeating-linear-gradient(180deg, rgba(255,255,255,0.05) 0 42px, rgba(255,255,255,0) 42px 84px),
+      linear-gradient(180deg, #1d6b3e, #14502d);
+    border:1px solid rgba(255,255,255,0.18);
+    border-radius:14px;
+    padding:20px 14px;
+    display:flex; flex-direction:column; gap:16px;
+  }
+  .pitch-row{ display:flex; justify-content:center; gap:10px; flex-wrap:wrap; }
+  .pitch-box{ background:rgba(247,248,244,0.96); color:#1B231D; border-radius:10px; padding:8px 11px;
+    min-width:112px; max-width:190px; box-shadow:0 2px 8px rgba(0,0,0,0.28); }
+  .pitch-box .lbl{ font-size:.6rem; text-transform:uppercase; letter-spacing:.05em; color:#6b756e; font-weight:800; margin-bottom:4px; }
+  .pitch-box .plist{ display:flex; flex-direction:column; gap:2px; }
+  .pitch-box .pname{ font-weight:700; font-size:.78rem; }
+  .pitch-box .pname .ppos{ font-weight:500; color:#6b756e; font-size:.68rem; }
+  .pitch-box .empty{ color:#9aa599; font-style:italic; font-size:.7rem; }
+  .formation-select-row{ display:flex; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+  .formation-select-row .field{ min-width:170px; }
+
+  @media (prefers-reduced-motion:no-preference){ .rolebar-fill{ transition:width .3s ease; } }
+</style>
+
+<div class="masthead">
+  <div class="masthead-row">
+    <div class="brand">
+      <div class="brand-title">Plancia <span class="accent">Asta</span> Fantacalcio</div>
+      <div class="brand-sub" id="brandSub">Configura la tua lega qui sotto</div>
+      <input id="teamName" class="team-name-input" value="La mia squadra" aria-label="Nome squadra" />
+    </div>
+    <div class="scoreboard" id="scoreboard"></div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <details class="setup" id="setupPanel" open>
+    <summary>Impostazioni lega — modalità, crediti, rosa</summary>
+    <div class="setup-grid">
+      <div class="field"><label for="cfgMode">Modalità</label>
+        <select id="cfgMode"><option value="mantra">Mantra</option><option value="classic">Classic</option></select>
+      </div>
+      <div class="field"><label for="cfgBudget">Crediti budget</label><input id="cfgBudget" type="number" min="1" value="500"></div>
+      <div class="field"><label for="cfgTeams">Squadre in lega</label><input id="cfgTeams" type="number" min="2" max="20" value="8"></div>
+    </div>
+    <div class="setup-grid roster">
+      <div class="field"><label for="cfgP">Portieri</label><input id="cfgP" type="number" min="1" value="3"></div>
+      <div class="field"><label for="cfgD">Difensori</label><input id="cfgD" type="number" min="1" value="8"></div>
+      <div class="field"><label for="cfgC">Centrocampisti</label><input id="cfgC" type="number" min="1" value="8"></div>
+      <div class="field"><label for="cfgA">Attaccanti</label><input id="cfgA" type="number" min="1" value="6"></div>
+    </div>
+    <div class="setup-hint">La griglia sotto si aggiorna da sola in base a questi numeri. In modalità Mantra puoi specificare per ogni obiettivo anche il ruolo Mantra (es. "Dc;E"); in Classic conta solo il ruolo base P/D/C/A.</div>
+  </details>
+
+  <div class="tabbar">
+    <button class="tab-btn active" data-tab="asta" type="button">Asta</button>
+    <button class="tab-btn" data-tab="schieramento" type="button">Schieramento</button>
+  </div>
+
+  <div id="viewAsta">
+
+  <div class="rules-banner panel">
+    <div class="panel-head"><h2>5 regole utili</h2></div>
+    <div class="panel-body">
+      <div class="rules-list" id="rulesList"></div>
+    </div>
+  </div>
+
+  <details class="ref" open id="fasceConsigli">
+    <summary>Fasce di prezzo e consigli per risolvere le situazioni d'asta</summary>
+    <div class="ref-body">
+      <div class="eyebrow" style="margin:6px 0 4px;">La scala di risposta per ogni obiettivo</div>
+      <div id="fasceScale"></div>
+      <div style="height:14px"></div>
+      <div class="eyebrow" style="margin:6px 0 4px;">Situazioni comuni e come risolverle</div>
+      <div class="table-scroll">
+        <table class="ref-table" id="situazioniTable">
+          <thead><tr><th style="width:38%">Situazione</th><th>Consiglio</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+
+  <div class="board">
+    <!-- LEFT: griglia -->
+    <div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2 id="gridTitle">Griglia obiettivi</h2>
+          <div class="replan-controls">
+            <span class="eyebrow" id="replanStatus">Piano originale</span>
+            <button class="plain small" id="replanResetBtn" type="button" style="display:none;">Torna al piano originale</button>
+            <button class="plain accent-btn" id="replanBtn" type="button">↻ Ripianifica strategia</button>
+          </div>
+          <span class="eyebrow" id="slotCount">0 presi</span>
+        </div>
+        <div class="panel-body">
+          <div class="table-scroll">
+            <table class="slots">
+              <thead><tr id="gridHeaderRow"></tr></thead>
+              <tbody id="slotsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <details class="ref" id="listePerRuolo" open>
+        <summary>Liste per ruolo — prezzo consigliato</summary>
+        <div class="ref-body">
+          <div class="lpr-controls">
+            <select id="lprRole" class="lpr-select"></select>
+            <label class="lpr-check"><input type="checkbox" id="lprSoloTitolari" checked> Solo titolari (Tit. ≥ 75%)</label>
+            <label class="lpr-check"><input type="checkbox" id="lprNascondiChiamati"> Nascondi già chiamati</label>
+            <span class="eyebrow" id="lprCount"></span>
+          </div>
+          <div class="table-scroll lpr-scroll">
+            <table class="ref-table" id="lprTable">
+              <thead><tr><th></th><th>Giocatore</th><th>Ruolo</th><th>Squadra</th><th>Prezzo consigliato</th><th>Prezzo max</th><th>Tit.</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details class="ref" id="noteRef">
+        <summary>Note personali — regolamento, contingenze, tutto quello che serve alla tua lega</summary>
+        <div class="ref-body">
+          <textarea id="notesArea" class="notes-area" placeholder="Scrivi qui le regole della tua lega, scenari già decisi, rigoristi, o qualunque appunto utile durante l'asta…"></textarea>
+        </div>
+      </details>
+    </div>
+
+    <!-- RIGHT: sidebar -->
+    <div>
+      <div class="panel">
+        <div class="panel-head"><h2>Copertura ruoli (live)</h2></div>
+        <div class="panel-body" id="coverageBars"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Cerca nel Listone</h2><span class="eyebrow">496 quotati</span></div>
+        <div class="panel-body">
+          <input id="listoneSearch" class="search-box" placeholder="Cerca giocatore o squadra…" />
+          <div class="search-results" id="listoneResults"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Rivali</h2><span class="eyebrow" id="rivaliEyebrow"></span></div>
+        <div class="panel-body">
+          <div id="rivaliReminder" class="reminder-banner" style="display:none;">
+            <span id="rivaliReminderText"></span>
+            <button class="plain small" id="rivaliReminderBtn" type="button">Aggiornati ✓</button>
+          </div>
+          <div class="table-scroll">
+            <table class="ref-table" id="rivaliTable">
+              <thead><tr><th>Squadra</th><th>Presi</th><th>Speso</th><th>Residuo</th><th>Cr./slot</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div style="font-size:.68rem; color:var(--text-muted); margin-top:8px;">Aggiorna a mano dopo ogni giro d'asta: chi ha pochi crediti per slot residuo è il rivale più debole sugli ultimi acquisti.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  </div>
+
+  <div id="viewSchieramento" style="display:none;">
+    <div class="panel">
+      <div class="panel-body">
+        <div class="formation-select-row">
+          <div class="field"><label for="formSel1">Modulo 1</label><select id="formSel1"></select></div>
+          <div class="field"><label for="formSel2">Modulo 2</label><select id="formSel2"></select></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2 id="pitch1Title">Modulo 1</h2></div>
+      <div class="panel-body"><div id="pitch1" class="pitch"></div></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2 id="pitch2Title">Modulo 2</h2></div>
+      <div class="panel-body"><div id="pitch2" class="pitch"></div></div>
+    </div>
+    <div class="panel">
+      <div class="panel-body" style="font-size:.73rem; color:var(--text-muted);">
+        Ogni casella mostra i giocatori già presi compatibili con quella posizione. In modalità Mantra la compatibilità usa il ruolo Mantra che hai scritto per l'obiettivo (o quello del Listone se il nome corrisponde); in modalità Classic conta solo il ruolo base.
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-actions">
+    <span class="hint">Dati salvati in questo browser (localStorage) — nessun invio esterno. Tool generico, configuralo per la tua lega.</span>
+    <div style="display:flex; gap:8px;">
+      <button class="plain" id="exportBtn" type="button">Esporta rosa (CSV)</button>
+      <button class="plain" id="resetBtn" type="button">Reset dati asta</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var STORE_KEY = "plancia-asta-fantacalcio-v2";
+
+/* ---------------- moduli ufficiali (fantacalcio.it, sistema Mantra) ---------------- */
+var ALL_FORMATIONS = {
+ "3-4-3": [
+   [{label:"Por",roles:["Por"]}],
+   [{label:"Dc",roles:["Dc"]},{label:"Dc",roles:["Dc"]},{label:"Dc/B",roles:["Dc","B"]}],
+   [{label:"E",roles:["E"]},{label:"M/C",roles:["M","C"]},{label:"C",roles:["C"]},{label:"E",roles:["E"]}],
+   [{label:"W/A",roles:["W","A"]},{label:"A/Pc",roles:["A","Pc"]},{label:"W/A",roles:["W","A"]}]
+ ],
+ "3-4-1-2": [
+   [{label:"Por",roles:["Por"]}],
+   [{label:"Dc",roles:["Dc"]},{label:"Dc",roles:["Dc"]},{label:"Dc/B",roles:["Dc","B"]}],
+   [{label:"E",roles:["E"]},{label:"M/C",roles:["M","C"]},{label:"C",roles:["C"]},{label:"E",roles:["E"]}],
+   [{label:"T",roles:["T"]}],
+   [{label:"A/Pc",roles:["A","Pc"]},{label:"A/Pc",roles:["A","Pc"]}]
+ ],
+ "3-4-2-1": [
+   [{label:"Por",roles:["Por"]}],
+   [{label:"Dc",roles:["Dc"]},{label:"Dc",roles:["Dc"]},{label:"Dc/B",roles:["Dc","B"]}],
+   [{label:"E/W",roles:["E","W"]},{label:"M",roles:["M"]},{label:"M/C",roles:["M","C"]},{label:"E",roles:["E"]}],
+   [{label:"T",roles:["T"]},{label:"T/A",roles:["T","A"]}],
+   [{label:"A/Pc",roles:["A","Pc"]}]
+ ],
+ "3-5-2": [
+   [{label:"Por",roles:["Por"]}],
+   [{label:"Dc",roles:["Dc"]},{label:"Dc",roles:["Dc"]},{label:"Dc/B",roles:["Dc","B"]}],
+   [{label:"E",roles:["E"]},{label:"M",roles:["M"]},{label:"M/C",roles:["M","C"]},{label:"C",roles:["C"]},{label:"E/W",roles:["E","W"]}],
+   [{label:"A/Pc",roles:["A","Pc"]},{label:"A/Pc",roles:["A","Pc"]}]
+ ],
+ "3-5-1-1": [
+   [{label:"Por",roles:["Por"]}],
+   [{label:"Dc",roles:["Dc"]},{label:"Dc",roles:["Dc"]},{label:"Dc/B",roles:["Dc","B"]}],
+   [{label:"E/W",roles:["E","W"]},{label:"M",roles:["M"]},{label:"M",roles:["M"]},{label:"C",roles:["C"]},{label:"E/W",roles:["E","W"]}],
+   [{label:"T/A",roles:["T","A"]}],
+   [{label:"A/Pc",roles:["A","Pc"]}]
+ ],
+ "4-3-3": [
+   [{label:"Por",roles:["Por"]}],
+   [{label:"Ds",roles:["Ds"]},{label:"Dc",roles:["Dc"]},{label:"Dc",roles:["Dc"]},{label:"Dd",roles:["Dd"]}],
+   [{label:"M",roles:["M"]},{label:"M/C",roles:["M","C"]},{label:"C",roles:["C"]}],
+   [{label:"W/A",roles:["W","A"]},{label:"A/Pc",roles:["A","Pc"]},{label:"W/A",roles:["W","A"]}]
+ ],
+ "4-3-1-2": [
+   [{label:"Por",roles:["Por"]}],
+   [{label:"Ds",roles:["Ds"]},{label:"Dc",roles:["Dc"]},{label:"Dc",roles:["Dc"]},{label:"Dd",roles:["Dd"]}],
+   [{label:"M",roles:["M"]},{label:"M/C",roles:["M","C"]},{label:"C",roles:["C"]}],
+   [{label:"T",roles:["T"]}],
+   [{label:"T/A/Pc",roles:["T","A","Pc"]},{label:"A/Pc",roles:["A","Pc"]}]
+ ],
+ "4-4-2": [
+   [{label:"Por",roles:["Por"]}],
+   [{label:"Ds",roles:["Ds"]},{label:"Dc",roles:["Dc"]},{label:"Dc",roles:["Dc"]},{label:"Dd",roles:["Dd"]}],
+   [{label:"E",roles:["E"]},{label:"M/C",roles:["M","C"]},{label:"C",roles:["C"]},{label:"E/W",roles:["E","W"]}],
+   [{label:"A/Pc",roles:["A","Pc"]},{label:"A/Pc",roles:["A","Pc"]}]
+ ],
+ "4-1-4-1": [
+   [{label:"Por",roles:["Por"]}],
+   [{label:"Ds",roles:["Ds"]},{label:"Dc",roles:["Dc"]},{label:"Dc",roles:["Dc"]},{label:"Dd",roles:["Dd"]}],
+   [{label:"M",roles:["M"]}],
+   [{label:"E/W",roles:["E","W"]},{label:"C/T",roles:["C","T"]},{label:"T",roles:["T"]},{label:"W",roles:["W"]}],
+   [{label:"A/Pc",roles:["A","Pc"]}]
+ ],
+ "4-4-1-1": [
+   [{label:"Por",roles:["Por"]}],
+   [{label:"Ds",roles:["Ds"]},{label:"Dc",roles:["Dc"]},{label:"Dc",roles:["Dc"]},{label:"Dd",roles:["Dd"]}],
+   [{label:"E/W",roles:["E","W"]},{label:"M",roles:["M"]},{label:"C",roles:["C"]},{label:"E/W",roles:["E","W"]}],
+   [{label:"T/A",roles:["T","A"]}],
+   [{label:"A/Pc",roles:["A","Pc"]}]
+ ],
+ "4-2-3-1": [
+   [{label:"Por",roles:["Por"]}],
+   [{label:"Ds",roles:["Ds"]},{label:"Dc",roles:["Dc"]},{label:"Dc",roles:["Dc"]},{label:"Dd",roles:["Dd"]}],
+   [{label:"M",roles:["M"]},{label:"M/C",roles:["M","C"]}],
+   [{label:"W/T",roles:["W","T"]},{label:"T",roles:["T"]},{label:"W/A",roles:["W","A"]}],
+   [{label:"A/Pc",roles:["A","Pc"]}]
+ ]
+};
+var FORMATION_NAMES = Object.keys(ALL_FORMATIONS);
+var MACRO_MAP = {Por:"P", Dc:"D",Ds:"D",Dd:"D",B:"D",E:"D", M:"C",C:"C",T:"C",W:"C", A:"A",Pc:"A"};
+var MANTRA_ROLE_OPTIONS = [
+ ["Por","Por — Portiere"],["Dc","Dc — Centrale"],["B","B — Braccetto"],["Dd","Dd — Terzino destro"],
+ ["Ds","Ds — Terzino sinistro"],["E","E — Esterno a tutta fascia"],["M","M — Mediano"],["C","C — Centrocampista"],
+ ["T","T — Trequartista"],["W","W — Ala"],["A","A — Attaccante"],["Pc","Pc — Punta centrale"]
+];
+var MACRO_LABEL = {P:"Portieri", D:"Difensori", C:"Centrocampisti", A:"Attaccanti"};
+
+var RULES = [
+ "Fissa un prezzo massimo per ogni obiettivo prima di rilanciare, e rispettalo: quando lo superi, lascia stare.",
+ "Tieni sempre almeno un credito per ogni slot ancora vuoto: con una rosa lunga il rischio di restare a secco è reale.",
+ "Non concentrare troppi acquisti costosi sugli stessi pochi giocatori: pochi nomi cari vanno bilanciati da profondità economica.",
+ "Il risparmio non va reinvestito subito solo perché avanza: tienilo come riserva per gli ultimi slot, quando i prezzi salgono per la fretta.",
+ "Aggiorna il piano via via che l'asta va avanti: ogni obiettivo sfumato o preso a un prezzo diverso cambia cosa puoi permetterti dopo — usa Ripianifica strategia."
+];
+
+var FASCE_SCALA = [
+ ["Offerta ≤ Prezzo atteso","<span class=\"fascia-badge ok\">OK</span> Prendi tranquillo: sei nel prezzo pianificato o sotto — è un risparmio secco."],
+ ["Prezzo atteso < Offerta ≤ Max","<span class=\"fascia-badge rilancio\">RILANCIA</span> Sei ancora nel margine previsto per questo obiettivo: puoi continuare."],
+ ["Offerta > Max","<span class=\"fascia-badge stop\">STOP</span> Fermati. Nessun giocatore vale più del piano: passa a un'alternativa nella stessa lista per ruolo."]
+];
+
+var SITUAZIONI = [
+ ["Ti stai innamorando di un nome e superi il Max","Molla subito. Il piano è costruito apposta per non farti inseguire un singolo giocatore: cerca un'alternativa nella stessa fascia di ruolo."],
+ ["Mancano pochi slot vuoti e i crediti scendono sotto 1 per slot residuo","Vai dritto sulla Ricerca listone o le Liste per ruolo: prendi il titolare più economico col ruolo giusto, non aspettare un'occasione migliore che potrebbe non arrivare."],
+ ["Il tuo obiettivo per uno slot è finito a un rivale","Aggiorna subito il campo Obiettivo di quella riga con un'alternativa: il prezzo di riferimento e il margine si aggiornano da soli."],
+ ["Sei a fine asta con crediti residui abbondanti","Non spenderli per riempire panchina inutile a caso: cerca comunque di completare i ruoli scoperti, ma senza svuotare la cassa sull'ultimo nome qualunque."],
+ ["Nessuno rilancia e il prezzo resta sotto il prezzo atteso","Approfittane: è margine puro che si somma alla riserva, utile più avanti per coprire un ruolo in affanno."],
+ ["A fine asta manca ancora un ruolo di copertura","Guarda il pannello Copertura ruoli e cerca nel Listone chi copre più ruoli insieme: un solo acquisto può chiudere più caselle."],
+ ["Hai speso molto di più del previsto sui primi acquisti","Premi Ripianifica strategia: i Max dei prossimi obiettivi si adattano al budget reale rimasto, non restano fissi al piano di partenza."],
+ ["Non sai quanto vale un giocatore che non avevi considerato","Usa la Ricerca listone o le Liste per ruolo: prezzo consigliato e prezzo max sono calcolati sul listone ufficiale."]
+];
+
+/* ---------------- listone ufficiale Serie A (prezzi FVM, ruoli Mantra) ---------------- */
+var LISTONE = [
+{nome:"Butez",r:"P",rm:"Por",sq:"Como",pr:21,tit:"95%"},
+{nome:"Svilar",r:"P",rm:"Por",sq:"Roma",pr:24,tit:"95%"},
+{nome:"Carnesecchi",r:"P",rm:"Por",sq:"Atalanta",pr:19,tit:"95%"},
+{nome:"Maignan",r:"P",rm:"Por",sq:"Milan",pr:19,tit:"95%"},
+{nome:"Falcone",r:"P",rm:"Por",sq:"Lecce",pr:10,tit:"95%"},
+{nome:"Caprile",r:"P",rm:"Por",sq:"Cagliari",pr:11,tit:"95%"},
+{nome:"Okoye",r:"P",rm:"Por",sq:"Udinese",pr:12,tit:"95%"},
+{nome:"Paleari",r:"P",rm:"Por",sq:"Torino",pr:2,tit:"75%"},
+{nome:"Stankovic F.",r:"P",rm:"Por",sq:"Venezia",pr:6,tit:"95%"},
+{nome:"De Gea",r:"P",rm:"Por",sq:"Fiorentina",pr:17,tit:"45%"},
+{nome:"Di Gregorio",r:"P",rm:"Por",sq:"Juventus",pr:15,tit:"45%"},
+{nome:"Muric",r:"P",rm:"Por",sq:"Sassuolo",pr:7,tit:"45%"},
+{nome:"Skorupski",r:"P",rm:"Por",sq:"Bologna",pr:14,tit:"75%"},
+{nome:"Provedel",r:"P",rm:"Por",sq:"Inter",pr:3,tit:"45%"},
+{nome:"Thiam",r:"P",rm:"Por",sq:"Monza",pr:6,tit:"75%"},
+{nome:"Bijlow",r:"P",rm:"Por",sq:"Genoa",pr:8,tit:"75%"},
+{nome:"Mandas",r:"P",rm:"Por",sq:"Lazio",pr:12,tit:"45%"},
+{nome:"Martinez Jo.",r:"P",rm:"Por",sq:"Inter",pr:23,tit:"45%"},
+{nome:"Suzuki",r:"P",rm:"Por",sq:"Parma",pr:8,tit:"45%"},
+{nome:"Corvi",r:"P",rm:"Por",sq:"Parma",pr:2,tit:"45%"},
+{nome:"Milinkovic-Savic V.",r:"P",rm:"Por",sq:"Napoli",pr:5,tit:"45%"},
+{nome:"Meret",r:"P",rm:"Por",sq:"Napoli",pr:17,tit:"45%"},
+{nome:"Palmisani",r:"P",rm:"Por",sq:"Frosinone",pr:4,tit:"45%"},
+{nome:"Desplanches",r:"P",rm:"Por",sq:"Frosinone",pr:4,tit:"45%"},
+{nome:"Daffara",r:"P",rm:"Por",sq:"Parma",pr:3,tit:"45%"},
+{nome:"Perin",r:"P",rm:"Por",sq:"Juventus",pr:5,tit:"45%"},
+{nome:"Turati",r:"P",rm:"Por",sq:"Sassuolo",pr:3,tit:"45%"},
+{nome:"Motta",r:"P",rm:"Por",sq:"Lazio",pr:2,tit:"45%"},
+{nome:"Pessina Mas.",r:"P",rm:"Por",sq:"Bologna",pr:2,tit:"45%"},
+{nome:"Terracciano",r:"P",rm:"Por",sq:"Milan",pr:2,tit:"45%"},
+{nome:"Happonen",r:"P",rm:"Por",sq:"Bologna",pr:2,tit:"45%"},
+{nome:"Ciocci",r:"P",rm:"Por",sq:"Cagliari",pr:2,tit:"45%"},
+{nome:"Sherri",r:"P",rm:"Por",sq:"Cagliari",pr:2,tit:"45%"},
+{nome:"Tornqvist",r:"P",rm:"Por",sq:"Como",pr:2,tit:"45%"},
+{nome:"Vigorito",r:"P",rm:"Por",sq:"Como",pr:2,tit:"45%"},
+{nome:"Lezzerini",r:"P",rm:"Por",sq:"Fiorentina",pr:2,tit:"45%"},
+{nome:"Stolz",r:"P",rm:"Por",sq:"Genoa",pr:2,tit:"45%"},
+{nome:"Di Gennaro",r:"P",rm:"Por",sq:"Inter",pr:2,tit:"45%"},
+{nome:"Pinsoglio",r:"P",rm:"Por",sq:"Juventus",pr:2,tit:"45%"},
+{nome:"Renzetti",r:"P",rm:"Por",sq:"Lazio",pr:2,tit:"45%"},
+{nome:"Samooja",r:"P",rm:"Por",sq:"Lecce",pr:2,tit:"45%"},
+{nome:"Torriani",r:"P",rm:"Por",sq:"Milan",pr:2,tit:"45%"},
+{nome:"Contini",r:"P",rm:"Por",sq:"Napoli",pr:2,tit:"45%"},
+{nome:"De Marzi",r:"P",rm:"Por",sq:"Roma",pr:2,tit:"45%"},
+{nome:"Gollini",r:"P",rm:"Por",sq:"Roma",pr:2,tit:"45%"},
+{nome:"Russo A.",r:"P",rm:"Por",sq:"Sassuolo",pr:2,tit:"45%"},
+{nome:"Mascardi",r:"P",rm:"Por",sq:"Torino",pr:2,tit:"45%"},
+{nome:"Siviero",r:"P",rm:"Por",sq:"Torino",pr:2,tit:"45%"},
+{nome:"Piana",r:"P",rm:"Por",sq:"Udinese",pr:2,tit:"45%"},
+{nome:"Vismara",r:"P",rm:"Por",sq:"Atalanta",pr:2,tit:"45%"},
+{nome:"Satalino",r:"P",rm:"Por",sq:"Sassuolo",pr:2,tit:"45%"},
+{nome:"Padelli",r:"P",rm:"Por",sq:"Udinese",pr:2,tit:"45%"},
+{nome:"Christensen O.",r:"P",rm:"Por",sq:"Fiorentina",pr:2,tit:"45%"},
+{nome:"Sommariva",r:"P",rm:"Por",sq:"Genoa",pr:2,tit:"45%"},
+{nome:"Sportiello",r:"P",rm:"Por",sq:"Atalanta",pr:2,tit:"45%"},
+{nome:"Lolic",r:"P",rm:"Por",sq:"Frosinone",pr:2,tit:"45%"},
+{nome:"Pizzignacco",r:"P",rm:"Por",sq:"Monza",pr:2,tit:"45%"},
+{nome:"Strajnar",r:"P",rm:"Por",sq:"Monza",pr:2,tit:"45%"},
+{nome:"Grandi",r:"P",rm:"Por",sq:"Venezia",pr:2,tit:"45%"},
+{nome:"Pozzi",r:"P",rm:"Por",sq:"Venezia",pr:2,tit:"45%"},
+{nome:"Dimarco",r:"D",rm:"E;W",sq:"Inter",pr:62,tit:"95%"},
+{nome:"Kalulu",r:"D",rm:"Dd;Dc",sq:"Juventus",pr:12,tit:"95%"},
+{nome:"Mancini",r:"D",rm:"Dc",sq:"Roma",pr:12,tit:"95%"},
+{nome:"Cambiaso",r:"D",rm:"Dd;Ds;E",sq:"Juventus",pr:8,tit:"95%"},
+{nome:"Pavlovic",r:"D",rm:"Dc",sq:"Milan",pr:12,tit:"95%"},
+{nome:"Gallo",r:"D",rm:"Ds;E",sq:"Lecce",pr:4,tit:"95%"},
+{nome:"Solet",r:"D",rm:"Dc",sq:"Udinese",pr:12,tit:"95%"},
+{nome:"Kelly L.",r:"D",rm:"Ds;Dc",sq:"Juventus",pr:4,tit:"95%"},
+{nome:"Vasquez",r:"D",rm:"Ds;Dc",sq:"Genoa",pr:9,tit:"95%"},
+{nome:"Coco",r:"D",rm:"Dc",sq:"Torino",pr:5,tit:"95%"},
+{nome:"Delprato",r:"D",rm:"B;Dd;E",sq:"Parma",pr:7,tit:"95%"},
+{nome:"Veiga D.",r:"D",rm:"Dd;E",sq:"Lecce",pr:4,tit:"95%"},
+{nome:"Idzes",r:"D",rm:"Dc",sq:"Sassuolo",pr:5,tit:"95%"},
+{nome:"Akanji",r:"D",rm:"Dc",sq:"Inter",pr:14,tit:"95%"},
+{nome:"Obert",r:"D",rm:"B;Ds;E",sq:"Cagliari",pr:5,tit:"95%"},
+{nome:"Ramon",r:"D",rm:"Dc",sq:"Como",pr:8,tit:"95%"},
+{nome:"Valeri",r:"D",rm:"Ds;E",sq:"Parma",pr:7,tit:"95%"},
+{nome:"Ostigard",r:"D",rm:"Dc",sq:"Genoa",pr:10,tit:"95%"},
+{nome:"Walukiewicz",r:"D",rm:"Dd;Dc",sq:"Sassuolo",pr:4,tit:"95%"},
+{nome:"Wesley",r:"D",rm:"E",sq:"Roma",pr:20,tit:"95%"},
+{nome:"N'Dicka",r:"D",rm:"Dc",sq:"Roma",pr:11,tit:"95%"},
+{nome:"Gila",r:"D",rm:"Dc",sq:"Milan",pr:8,tit:"95%"},
+{nome:"Miranda J.",r:"D",rm:"Ds;E",sq:"Bologna",pr:7,tit:"95%"},
+{nome:"Bartesaghi",r:"D",rm:"Ds;E",sq:"Milan",pr:7,tit:"95%"},
+{nome:"Circati",r:"D",rm:"Dc",sq:"Parma",pr:5,tit:"95%"},
+{nome:"Kempf",r:"D",rm:"Dc",sq:"Como",pr:4,tit:"95%"},
+{nome:"Bastoni",r:"D",rm:"Dc",sq:"Inter",pr:11,tit:"95%"},
+{nome:"Marcandalli",r:"D",rm:"Dc",sq:"Genoa",pr:4,tit:"95%"},
+{nome:"Gabbia",r:"D",rm:"Dc",sq:"Milan",pr:6,tit:"95%"},
+{nome:"Zappacosta",r:"D",rm:"Dd;E",sq:"Atalanta",pr:7,tit:"75%"},
+{nome:"Bremer",r:"D",rm:"Dc",sq:"Juventus",pr:13,tit:"95%"},
+{nome:"Lucumì",r:"D",rm:"Dc",sq:"Bologna",pr:5,tit:"95%"},
+{nome:"Norton-Cuffy",r:"D",rm:"Dd;E",sq:"Genoa",pr:6,tit:"95%"},
+{nome:"Di Lorenzo",r:"D",rm:"Dd;E",sq:"Napoli",pr:10,tit:"95%"},
+{nome:"Mina",r:"D",rm:"Dc",sq:"Cagliari",pr:6,tit:"95%"},
+{nome:"Scalvini",r:"D",rm:"Dc",sq:"Atalanta",pr:7,tit:"95%"},
+{nome:"Marusic",r:"D",rm:"Dd;Ds;E",sq:"Lazio",pr:6,tit:"75%"},
+{nome:"Spinazzola",r:"D",rm:"Ds;E",sq:"Napoli",pr:7,tit:"75%"},
+{nome:"Kristensen T.",r:"D",rm:"Dd;Dc",sq:"Udinese",pr:5,tit:"75%"},
+{nome:"Rrahmani",r:"D",rm:"Dc",sq:"Napoli",pr:12,tit:"95%"},
+{nome:"Bernasconi",r:"D",rm:"Ds;E",sq:"Atalanta",pr:5,tit:"95%"},
+{nome:"Tiago Gabriel",r:"D",rm:"Dc",sq:"Lecce",pr:5,tit:"95%"},
+{nome:"Kabasele",r:"D",rm:"Dc",sq:"Udinese",pr:3,tit:"75%"},
+{nome:"Valenti",r:"D",rm:"Dc",sq:"Parma",pr:3,tit:"75%"},
+{nome:"Dragusin",r:"D",rm:"Dc",sq:"Fiorentina",pr:7,tit:"75%"},
+{nome:"Doekhi",r:"D",rm:"Dc",sq:"Lazio",pr:6,tit:"75%"},
+{nome:"Ismajli",r:"D",rm:"Dc",sq:"Torino",pr:5,tit:"75%"},
+{nome:"Viery",r:"D",rm:"Ds;Dc",sq:"Fiorentina",pr:6,tit:"75%"},
+{nome:"Mangas",r:"D",rm:"Ds;E",sq:"Monza",pr:4,tit:"95%"},
+{nome:"Jimenez A.",r:"D",rm:"Dd;Ds;E",sq:"Fiorentina",pr:7,tit:"75%"},
+{nome:"Valdepenas",r:"D",rm:"Ds;Dc",sq:"Fiorentina",pr:6,tit:"75%"},
+{nome:"Comuzzo",r:"D",rm:"Dc",sq:"Torino",pr:4,tit:"75%"},
+{nome:"Birindelli",r:"D",rm:"Dd;Ds;E",sq:"Monza",pr:4,tit:"95%"},
+{nome:"Bracaglia",r:"D",rm:"Ds;Dc",sq:"Frosinone",pr:4,tit:"95%"},
+{nome:"Bella-Kotchap",r:"D",rm:"Dc",sq:"Venezia",pr:4,tit:"95%"},
+{nome:"Dodò",r:"D",rm:"Dd;E",sq:"Fiorentina",pr:8,tit:"45%"},
+{nome:"Pongracic",r:"D",rm:"Dc",sq:"Fiorentina",pr:3,tit:"45%"},
+{nome:"Celik",r:"D",rm:"B;Dd;E",sq:"Juventus",pr:6,tit:"45%"},
+{nome:"Djimsiti",r:"D",rm:"Dc",sq:"Atalanta",pr:5,tit:"45%"},
+{nome:"Romagnoli",r:"D",rm:"Dc",sq:"Lazio",pr:7,tit:"45%"},
+{nome:"Siebert",r:"D",rm:"Dc",sq:"Lecce",pr:4,tit:"75%"},
+{nome:"Tomori",r:"D",rm:"Dc",sq:"Milan",pr:6,tit:"45%"},
+{nome:"Buongiorno",r:"D",rm:"Dc",sq:"Napoli",pr:5,tit:"45%"},
+{nome:"Ranieri L.",r:"D",rm:"Ds;Dc",sq:"Fiorentina",pr:3,tit:"45%"},
+{nome:"Stones",r:"D",rm:"Dc",sq:"Inter",pr:10,tit:"45%"},
+{nome:"Martin",r:"D",rm:"Ds;E",sq:"Genoa",pr:4,tit:"45%"},
+{nome:"Kouadio",r:"D",rm:"Dd;Dc",sq:"Monza",pr:3,tit:"95%"},
+{nome:"Hermoso",r:"D",rm:"Dc",sq:"Roma",pr:7,tit:"45%"},
+{nome:"Oyono A.",r:"D",rm:"Dd;E",sq:"Frosinone",pr:4,tit:"75%"},
+{nome:"Vojvoda",r:"D",rm:"Dd;E",sq:"Udinese",pr:5,tit:"45%"},
+{nome:"Zortea",r:"D",rm:"Dd;E",sq:"Bologna",pr:5,tit:"45%"},
+{nome:"Carlos Augusto",r:"D",rm:"B;Ds;E",sq:"Inter",pr:8,tit:"45%"},
+{nome:"Pedersen",r:"D",rm:"Dd;E",sq:"Torino",pr:4,tit:"45%"},
+{nome:"Haps",r:"D",rm:"Ds;E",sq:"Venezia",pr:4,tit:"75%"},
+{nome:"Schingtienne",r:"D",rm:"Dc",sq:"Venezia",pr:3,tit:"95%"},
+{nome:"Hien",r:"D",rm:"Dc",sq:"Atalanta",pr:5,tit:"45%"},
+{nome:"Valle",r:"D",rm:"Ds;E",sq:"Como",pr:5,tit:"45%"},
+{nome:"Rodriguez Ju.",r:"D",rm:"Ds;Dc",sq:"Cagliari",pr:4,tit:"75%"},
+{nome:"Couto",r:"D",rm:"Dd;E",sq:"Como",pr:7,tit:"45%"},
+{nome:"Kamara H.",r:"D",rm:"Ds;E",sq:"Udinese",pr:4,tit:"45%"},
+{nome:"Doig",r:"D",rm:"Ds;E",sq:"Sassuolo",pr:4,tit:"45%"},
+{nome:"Britschgi",r:"D",rm:"Dd;Ds;E",sq:"Parma",pr:4,tit:"45%"},
+{nome:"Bisseck",r:"D",rm:"Dc",sq:"Inter",pr:9,tit:"45%"},
+{nome:"Kaiki",r:"D",rm:"Ds;E",sq:"Como",pr:6,tit:"45%"},
+{nome:"Smolcic I.",r:"D",rm:"Dd;E",sq:"Como",pr:3,tit:"45%"},
+{nome:"Bertola",r:"D",rm:"Dd;Ds;Dc",sq:"Udinese",pr:4,tit:"45%"},
+{nome:"Heggem",r:"D",rm:"Ds;Dc",sq:"Bologna",pr:5,tit:"45%"},
+{nome:"Zappa",r:"D",rm:"B;Dd;E",sq:"Cagliari",pr:4,tit:"45%"},
+{nome:"De Winter",r:"D",rm:"Dd;Dc",sq:"Milan",pr:4,tit:"45%"},
+{nome:"Koulierakis",r:"D",rm:"Dc",sq:"Roma",pr:6,tit:"45%"},
+{nome:"Pellegrini Lu.",r:"D",rm:"Ds;E",sq:"Lazio",pr:2,tit:"45%"},
+{nome:"Parisi",r:"D",rm:"Ds;E",sq:"Fiorentina",pr:4,tit:"45%"},
+{nome:"Provstgaard",r:"D",rm:"Dc",sq:"Lazio",pr:3,tit:"45%"},
+{nome:"Beukema",r:"D",rm:"Dc",sq:"Napoli",pr:5,tit:"45%"},
+{nome:"Olivera",r:"D",rm:"B;Ds;E",sq:"Napoli",pr:4,tit:"45%"},
+{nome:"Pavard",r:"D",rm:"Dd;Dc",sq:"Inter",pr:6,tit:"45%"},
+{nome:"Marin R.",r:"D",rm:"Dc",sq:"Napoli",pr:2,tit:"75%"},
+{nome:"Akpoguma",r:"D",rm:"Dc",sq:"Frosinone",pr:3,tit:"75%"},
+{nome:"Troilo",r:"D",rm:"Dc",sq:"Parma",pr:3,tit:"45%"},
+{nome:"Floriani Mussolini",r:"D",rm:"Dd;E",sq:"Lazio",pr:4,tit:"45%"},
+{nome:"Zè Pedro",r:"D",rm:"Dd;Dc",sq:"Cagliari",pr:4,tit:"45%"},
+{nome:"Ghilardi",r:"D",rm:"Dc",sq:"Roma",pr:3,tit:"45%"},
+{nome:"Pedraza",r:"D",rm:"Ds;E",sq:"Lazio",pr:4,tit:"45%"},
+{nome:"Tavares N.",r:"D",rm:"Ds;E",sq:"Lazio",pr:5,tit:"45%"},
+{nome:"Bellanova",r:"D",rm:"Dd;E",sq:"Atalanta",pr:4,tit:"45%"},
+{nome:"Gaspar K.",r:"D",rm:"Dc",sq:"Lecce",pr:4,tit:"45%"},
+{nome:"Ahanor",r:"D",rm:"B;Ds;E",sq:"Atalanta",pr:5,tit:"45%"},
+{nome:"Zanoli",r:"D",rm:"Dd;E",sq:"Udinese",pr:3,tit:"45%"},
+{nome:"Rensch",r:"D",rm:"B;Dd;E",sq:"Roma",pr:5,tit:"45%"},
+{nome:"Monterisi",r:"D",rm:"Dc",sq:"Frosinone",pr:4,tit:"45%"},
+{nome:"Kofler",r:"D",rm:"Dc",sq:"Cagliari",pr:4,tit:"45%"},
+{nome:"Athekame",r:"D",rm:"Dd;E",sq:"Milan",pr:3,tit:"45%"},
+{nome:"Vitik",r:"D",rm:"Dc",sq:"Bologna",pr:4,tit:"45%"},
+{nome:"Comert",r:"D",rm:"Dc",sq:"Torino",pr:3,tit:"45%"},
+{nome:"Idrissi R.",r:"D",rm:"Ds;E",sq:"Cagliari",pr:3,tit:"45%"},
+{nome:"Lucchesi",r:"D",rm:"Dc",sq:"Monza",pr:4,tit:"45%"},
+{nome:"Correia T.",r:"D",rm:"Dd;E",sq:"Venezia",pr:4,tit:"45%"},
+{nome:"Holm",r:"D",rm:"Dd;E",sq:"Bologna",pr:4,tit:"45%"},
+{nome:"Gatti",r:"D",rm:"Dc",sq:"Juventus",pr:3,tit:"45%"},
+{nome:"Mitaj",r:"D",rm:"Ds;E",sq:"Genoa",pr:3,tit:"45%"},
+{nome:"Kolasinac",r:"D",rm:"Ds;Dc",sq:"Atalanta",pr:4,tit:"45%"},
+{nome:"Moreno M.",r:"D",rm:"Dc",sq:"Venezia",pr:4,tit:"45%"},
+{nome:"Delli Carri",r:"D",rm:"Dc",sq:"Monza",pr:4,tit:"45%"},
+{nome:"Carboni A.",r:"D",rm:"Ds;Dc",sq:"Monza",pr:4,tit:"45%"},
+{nome:"Kossounou",r:"D",rm:"Dd;Dc",sq:"Atalanta",pr:3,tit:"45%"},
+{nome:"Calvani",r:"D",rm:"Dc",sq:"Frosinone",pr:3,tit:"45%"},
+{nome:"Halhal",r:"D",rm:"Dc",sq:"Venezia",pr:3,tit:"45%"},
+{nome:"Ebosse",r:"D",rm:"Ds;Dc",sq:"Udinese",pr:2,tit:"45%"},
+{nome:"Joao Mario",r:"D",rm:"Dd;E",sq:"Fiorentina",pr:3,tit:"45%"},
+{nome:"Cuenca A.",r:"D",rm:"Ds;Dc",sq:"Como",pr:3,tit:"45%"},
+{nome:"Lazzari",r:"D",rm:"Dd;E",sq:"Lazio",pr:3,tit:"45%"},
+{nome:"Puczka",r:"D",rm:"Ds;E",sq:"Genoa",pr:3,tit:"45%"},
+{nome:"Estupinan",r:"D",rm:"Ds;E",sq:"Milan",pr:3,tit:"45%"},
+{nome:"Cittadini",r:"D",rm:"Dc",sq:"Frosinone",pr:3,tit:"45%"},
+{nome:"Candè",r:"D",rm:"Ds;Dc",sq:"Sassuolo",pr:4,tit:"45%"},
+{nome:"Alhassane",r:"D",rm:"Ds;E",sq:"Bologna",pr:2,tit:"45%"},
+{nome:"Sverko",r:"D",rm:"Ds;Dc",sq:"Venezia",pr:3,tit:"45%"},
+{nome:"Hainaut",r:"D",rm:"Dd;E",sq:"Venezia",pr:3,tit:"45%"},
+{nome:"Van Der Brempt",r:"D",rm:"Dd;E",sq:"Como",pr:2,tit:"45%"},
+{nome:"Sabelli",r:"D",rm:"Dd;Ds;E",sq:"Genoa",pr:2,tit:"45%"},
+{nome:"Arizala",r:"D",rm:"Ds;E",sq:"Udinese",pr:3,tit:"45%"},
+{nome:"Biraghi",r:"D",rm:"B;Ds;E",sq:"Torino",pr:2,tit:"45%"},
+{nome:"Marianucci",r:"D",rm:"Dc",sq:"Napoli",pr:2,tit:"45%"},
+{nome:"Casale",r:"D",rm:"Dc",sq:"Bologna",pr:2,tit:"45%"},
+{nome:"Cabal",r:"D",rm:"B;Ds;E",sq:"Juventus",pr:2,tit:"45%"},
+{nome:"Otoa",r:"D",rm:"Dc",sq:"Genoa",pr:2,tit:"45%"},
+{nome:"Ndiaye",r:"D",rm:"Dc",sq:"Parma",pr:2,tit:"45%"},
+{nome:"Patric",r:"D",rm:"Dd;Dc",sq:"Lazio",pr:2,tit:"45%"},
+{nome:"De Silvestri",r:"D",rm:"Dd;E",sq:"Bologna",pr:2,tit:"45%"},
+{nome:"Diawara S.",r:"D",rm:"Ds;Dc",sq:"Milan",pr:2,tit:"45%"},
+{nome:"Ndaba",r:"D",rm:"Ds;E",sq:"Lecce",pr:2,tit:"45%"},
+{nome:"Palma",r:"D",rm:"Dc",sq:"Udinese",pr:2,tit:"45%"},
+{nome:"Helland",r:"D",rm:"Dd;Dc",sq:"Bologna",pr:2,tit:"45%"},
+{nome:"Franjic",r:"D",rm:"B;Ds;E",sq:"Venezia",pr:2,tit:"45%"},
+{nome:"Sagrado",r:"D",rm:"Dd;E",sq:"Venezia",pr:2,tit:"45%"},
+{nome:"Bakoune",r:"D",rm:"Dd;E",sq:"Monza",pr:2,tit:"45%"},
+{nome:"Jean",r:"D",rm:"Dc",sq:"Lecce",pr:2,tit:"45%"},
+{nome:"Mazzocchi",r:"D",rm:"Dd;Ds;E",sq:"Napoli",pr:2,tit:"45%"},
+{nome:"Rugani",r:"D",rm:"Dc",sq:"Juventus",pr:2,tit:"45%"},
+{nome:"Abankwah",r:"D",rm:"Dd;Dc",sq:"Udinese",pr:2,tit:"45%"},
+{nome:"Ziolkowski",r:"D",rm:"Dc",sq:"Roma",pr:1,tit:"45%"},
+{nome:"Oyono J.",r:"D",rm:"Dd;E",sq:"Frosinone",pr:2,tit:"45%"},
+{nome:"Corrado",r:"D",rm:"Ds;E",sq:"Frosinone",pr:2,tit:"45%"},
+{nome:"Carboni F.",r:"D",rm:"Ds;E",sq:"Parma",pr:2,tit:"45%"},
+{nome:"Mlacic",r:"D",rm:"Dc",sq:"Udinese",pr:2,tit:"45%"},
+{nome:"Matturro",r:"D",rm:"Ds;Dc",sq:"Genoa",pr:1,tit:"45%"},
+{nome:"Missori",r:"D",rm:"Dd;E",sq:"Sassuolo",pr:1,tit:"45%"},
+{nome:"Antov",r:"D",rm:"Dc",sq:"Monza",pr:1,tit:"45%"},
+{nome:"Perez M.",r:"D",rm:"Dd;Dc",sq:"Lecce",pr:1,tit:"45%"},
+{nome:"Raterink",r:"D",rm:"Dd;E",sq:"Cagliari",pr:1,tit:"45%"},
+{nome:"Goldaniga",r:"D",rm:"Dc",sq:"Como",pr:1,tit:"45%"},
+{nome:"Amey",r:"D",rm:"Dc",sq:"Frosinone",pr:1,tit:"45%"},
+{nome:"Gelli J.",r:"D",rm:"Dc",sq:"Frosinone",pr:1,tit:"45%"},
+{nome:"Pieragnolo",r:"D",rm:"Ds;E",sq:"Sassuolo",pr:1,tit:"45%"},
+{nome:"Gomes",r:"D",rm:"Ds;Dc",sq:"Venezia",pr:1,tit:"45%"},
+{nome:"Paz N.",r:"C",rm:"T;A",sq:"Como",pr:59,tit:"95%"},
+{nome:"Vlasic",r:"C",rm:"T",sq:"Torino",pr:19,tit:"95%"},
+{nome:"Locatelli",r:"C",rm:"M;C",sq:"Juventus",pr:9,tit:"95%"},
+{nome:"Da Cunha",r:"C",rm:"C;T",sq:"Como",pr:22,tit:"95%"},
+{nome:"Cristante",r:"C",rm:"M;C",sq:"Roma",pr:8,tit:"95%"},
+{nome:"McTominay",r:"C",rm:"C;T",sq:"Napoli",pr:56,tit:"95%"},
+{nome:"Perrone",r:"C",rm:"M;C",sq:"Como",pr:10,tit:"95%"},
+{nome:"Konè I.",r:"C",rm:"C",sq:"Sassuolo",pr:6,tit:"95%"},
+{nome:"Orsolini",r:"C",rm:"W;A",sq:"Bologna",pr:47,tit:"95%"},
+{nome:"Barella",r:"C",rm:"C",sq:"Inter",pr:20,tit:"95%"},
+{nome:"Modric",r:"C",rm:"M;C",sq:"Milan",pr:15,tit:"95%"},
+{nome:"Adopo",r:"C",rm:"M;C",sq:"Cagliari",pr:5,tit:"95%"},
+{nome:"Keita M.",r:"C",rm:"M;C",sq:"Parma",pr:5,tit:"95%"},
+{nome:"McKennie",r:"C",rm:"C",sq:"Juventus",pr:17,tit:"95%"},
+{nome:"Frendrup",r:"C",rm:"M;C",sq:"Genoa",pr:6,tit:"95%"},
+{nome:"Karlstrom",r:"C",rm:"M;C",sq:"Udinese",pr:6,tit:"95%"},
+{nome:"Atta",r:"C",rm:"C;T",sq:"Fiorentina",pr:21,tit:"95%"},
+{nome:"Matic",r:"C",rm:"M;C",sq:"Sassuolo",pr:5,tit:"95%"},
+{nome:"Bernabè",r:"C",rm:"C",sq:"Parma",pr:9,tit:"95%"},
+{nome:"Coulibaly L.",r:"C",rm:"M;C",sq:"Lecce",pr:5,tit:"95%"},
+{nome:"Gudmundsson A.",r:"C",rm:"T;A",sq:"Fiorentina",pr:14,tit:"95%"},
+{nome:"Ekkelenkamp",r:"C",rm:"C;T",sq:"Udinese",pr:10,tit:"95%"},
+{nome:"Rabiot",r:"C",rm:"C;T",sq:"Milan",pr:30,tit:"95%"},
+{nome:"Zaniolo",r:"C",rm:"T;A",sq:"Udinese",pr:21,tit:"95%"},
+{nome:"Zielinski",r:"C",rm:"C",sq:"Inter",pr:10,tit:"95%"},
+{nome:"Thorstvedt",r:"C",rm:"C;T",sq:"Sassuolo",pr:10,tit:"95%"},
+{nome:"Lobotka",r:"C",rm:"M;C",sq:"Napoli",pr:6,tit:"95%"},
+{nome:"Ederson D.S.",r:"C",rm:"M;C",sq:"Atalanta",pr:12,tit:"95%"},
+{nome:"Pulisic",r:"C",rm:"T;A",sq:"Milan",pr:41,tit:"95%"},
+{nome:"Konè M.",r:"C",rm:"M;C",sq:"Roma",pr:11,tit:"95%"},
+{nome:"Saelemaekers",r:"C",rm:"E;W",sq:"Milan",pr:11,tit:"75%"},
+{nome:"Thuram K.",r:"C",rm:"C",sq:"Juventus",pr:10,tit:"75%"},
+{nome:"Mastantuono",r:"C",rm:"W;T",sq:"Fiorentina",pr:14,tit:"95%"},
+{nome:"Fagioli",r:"C",rm:"M;C",sq:"Fiorentina",pr:7,tit:"75%"},
+{nome:"Pierotti",r:"C",rm:"W",sq:"Lecce",pr:5,tit:"75%"},
+{nome:"Calhanoglu",r:"C",rm:"M;C",sq:"Inter",pr:61,tit:"95%"},
+{nome:"Zaccagni",r:"C",rm:"W;A",sq:"Lazio",pr:21,tit:"95%"},
+{nome:"Baturina",r:"C",rm:"T",sq:"Como",pr:24,tit:"75%"},
+{nome:"Rowe",r:"C",rm:"W;T",sq:"Bologna",pr:10,tit:"75%"},
+{nome:"Alajbegovic",r:"C",rm:"W;T",sq:"Juventus",pr:14,tit:"75%"},
+{nome:"Cataldi",r:"C",rm:"M;C",sq:"Lazio",pr:4,tit:"75%"},
+{nome:"Calò",r:"C",rm:"M;C",sq:"Frosinone",pr:7,tit:"95%"},
+{nome:"Pessina",r:"C",rm:"M;C",sq:"Monza",pr:6,tit:"95%"},
+{nome:"Basic",r:"C",rm:"M;C",sq:"Venezia",pr:6,tit:"75%"},
+{nome:"Pellegrini Lo.",r:"C",rm:"C;T",sq:"Roma",pr:7,tit:"75%"},
+{nome:"Taylor K.",r:"C",rm:"C;T",sq:"Lazio",pr:16,tit:"95%"},
+{nome:"Mandragora",r:"C",rm:"C",sq:"Fiorentina",pr:7,tit:"45%"},
+{nome:"Pobega",r:"C",rm:"M;C",sq:"Bologna",pr:5,tit:"75%"},
+{nome:"Busio",r:"C",rm:"M;C",sq:"Venezia",pr:5,tit:"95%"},
+{nome:"De Roon",r:"C",rm:"M;C",sq:"Atalanta",pr:4,tit:"45%"},
+{nome:"Politano",r:"C",rm:"W",sq:"Napoli",pr:11,tit:"45%"},
+{nome:"Cacciamani",r:"C",rm:"E;W",sq:"Torino",pr:6,tit:"75%"},
+{nome:"Ellertsson",r:"C",rm:"E;C",sq:"Genoa",pr:6,tit:"45%"},
+{nome:"Casadei",r:"C",rm:"C;T",sq:"Torino",pr:10,tit:"45%"},
+{nome:"Gaetano",r:"C",rm:"M;C",sq:"Atalanta",pr:7,tit:"45%"},
+{nome:"Zalewski",r:"C",rm:"W",sq:"Atalanta",pr:5,tit:"45%"},
+{nome:"Fofana Y.",r:"C",rm:"M;C",sq:"Milan",pr:7,tit:"45%"},
+{nome:"Pasalic",r:"C",rm:"C;T",sq:"Atalanta",pr:8,tit:"45%"},
+{nome:"Winks",r:"C",rm:"M;C",sq:"Cagliari",pr:5,tit:"75%"},
+{nome:"Conceicao",r:"C",rm:"W;A",sq:"Juventus",pr:14,tit:"45%"},
+{nome:"Romano",r:"C",rm:"M;C",sq:"Cagliari",pr:4,tit:"75%"},
+{nome:"Piotrowski",r:"C",rm:"M;C",sq:"Udinese",pr:5,tit:"45%"},
+{nome:"Ndour",r:"C",rm:"C",sq:"Fiorentina",pr:7,tit:"45%"},
+{nome:"Prati",r:"C",rm:"M;C",sq:"Cagliari",pr:3,tit:"45%"},
+{nome:"Moro N.",r:"C",rm:"M;C",sq:"Bologna",pr:4,tit:"45%"},
+{nome:"Cancellieri",r:"C",rm:"W;A",sq:"Lazio",pr:7,tit:"45%"},
+{nome:"Caqueret",r:"C",rm:"C;T",sq:"Como",pr:6,tit:"45%"},
+{nome:"Isaksen",r:"C",rm:"W;A",sq:"Lazio",pr:6,tit:"45%"},
+{nome:"Sucic P.",r:"C",rm:"C",sq:"Inter",pr:7,tit:"45%"},
+{nome:"Fazzini",r:"C",rm:"C;T",sq:"Cagliari",pr:6,tit:"95%"},
+{nome:"Sorensen O.",r:"C",rm:"C",sq:"Parma",pr:4,tit:"45%"},
+{nome:"Rodriguez Je.",r:"C",rm:"W;A",sq:"Como",pr:8,tit:"45%"},
+{nome:"Koopmeiners",r:"C",rm:"C;T",sq:"Juventus",pr:4,tit:"45%"},
+{nome:"Zambo Anguissa",r:"C",rm:"C",sq:"Napoli",pr:14,tit:"45%"},
+{nome:"Mkhitaryan",r:"C",rm:"C",sq:"Inter",pr:5,tit:"45%"},
+{nome:"Zerbin",r:"C",rm:"W",sq:"Frosinone",pr:4,tit:"45%"},
+{nome:"Ricci S.",r:"C",rm:"M;C",sq:"Milan",pr:4,tit:"45%"},
+{nome:"Cambiaghi",r:"C",rm:"W;A",sq:"Bologna",pr:7,tit:"45%"},
+{nome:"Luis Henrique",r:"C",rm:"E;W",sq:"Inter",pr:4,tit:"45%"},
+{nome:"Gineitis",r:"C",rm:"M;C",sq:"Torino",pr:4,tit:"45%"},
+{nome:"Bernardeschi",r:"C",rm:"W;T",sq:"Bologna",pr:6,tit:"45%"},
+{nome:"Koutsoupias",r:"C",rm:"C",sq:"Frosinone",pr:4,tit:"75%"},
+{nome:"Folorunsho",r:"C",rm:"C;T",sq:"Napoli",pr:3,tit:"45%"},
+{nome:"Berisha M.",r:"C",rm:"C;T",sq:"Lecce",pr:5,tit:"75%"},
+{nome:"Fadera",r:"C",rm:"W",sq:"Como",pr:2,tit:"45%"},
+{nome:"Odgaard",r:"C",rm:"T",sq:"Bologna",pr:6,tit:"45%"},
+{nome:"Sohm",r:"C",rm:"C",sq:"Venezia",pr:4,tit:"45%"},
+{nome:"Nicolussi Caviglia",r:"C",rm:"M;C",sq:"Parma",pr:6,tit:"45%"},
+{nome:"Fabbian",r:"C",rm:"C;T",sq:"Fiorentina",pr:3,tit:"45%"},
+{nome:"Akinsanmiro",r:"C",rm:"C",sq:"Monza",pr:5,tit:"45%"},
+{nome:"Pisilli",r:"C",rm:"C",sq:"Roma",pr:5,tit:"45%"},
+{nome:"Ferguson",r:"C",rm:"M;C",sq:"Bologna",pr:6,tit:"45%"},
+{nome:"Volpato",r:"C",rm:"W;T",sq:"Sassuolo",pr:6,tit:"45%"},
+{nome:"Dele-Bashiru",r:"C",rm:"C;T",sq:"Lazio",pr:4,tit:"45%"},
+{nome:"Oulai",r:"C",rm:"M;C",sq:"Fiorentina",pr:6,tit:"45%"},
+{nome:"El Aynaoui",r:"C",rm:"M;C",sq:"Roma",pr:6,tit:"45%"},
+{nome:"Samardzic",r:"C",rm:"C;T",sq:"Atalanta",pr:11,tit:"45%"},
+{nome:"Messias",r:"C",rm:"W;T",sq:"Genoa",pr:3,tit:"45%"},
+{nome:"Loftus-Cheek",r:"C",rm:"C;T",sq:"Milan",pr:4,tit:"45%"},
+{nome:"Unai Gomez",r:"C",rm:"T",sq:"Udinese",pr:6,tit:"45%"},
+{nome:"Liberali",r:"C",rm:"T",sq:"Como",pr:6,tit:"45%"},
+{nome:"Lipani",r:"C",rm:"M;C",sq:"Sassuolo",pr:2,tit:"45%"},
+{nome:"Maleh",r:"C",rm:"M;C",sq:"Lecce",pr:2,tit:"45%"},
+{nome:"Ordonez C.",r:"C",rm:"M;C",sq:"Parma",pr:2,tit:"45%"},
+{nome:"De Bruyne",r:"C",rm:"T",sq:"Napoli",pr:23,tit:"45%"},
+{nome:"Masini",r:"C",rm:"M;C",sq:"Genoa",pr:2,tit:"45%"},
+{nome:"Sow",r:"C",rm:"M;C",sq:"Genoa",pr:5,tit:"45%"},
+{nome:"Deiola",r:"C",rm:"M;C",sq:"Cagliari",pr:3,tit:"45%"},
+{nome:"Colpani",r:"C",rm:"T",sq:"Monza",pr:6,tit:"45%"},
+{nome:"Milla",r:"C",rm:"M;C",sq:"Como",pr:5,tit:"45%"},
+{nome:"Miller L.",r:"C",rm:"M;C",sq:"Udinese",pr:4,tit:"45%"},
+{nome:"Ciurria",r:"C",rm:"E;W",sq:"Monza",pr:2,tit:"75%"},
+{nome:"Fitz-Jim",r:"C",rm:"M;C",sq:"Torino",pr:4,tit:"45%"},
+{nome:"Brescianini",r:"C",rm:"C;T",sq:"Fiorentina",pr:3,tit:"45%"},
+{nome:"Amondarain",r:"C",rm:"M;C",sq:"Bologna",pr:4,tit:"45%"},
+{nome:"Meichtry",r:"C",rm:"W;T",sq:"Genoa",pr:4,tit:"45%"},
+{nome:"Oristanio",r:"C",rm:"W;T",sq:"Torino",pr:7,tit:"45%"},
+{nome:"Ilkhan",r:"C",rm:"M;C",sq:"Torino",pr:4,tit:"45%"},
+{nome:"Baldanzi",r:"C",rm:"T",sq:"Genoa",pr:7,tit:"45%"},
+{nome:"Gandelman",r:"C",rm:"C;T",sq:"Lecce",pr:4,tit:"45%"},
+{nome:"Douglas Luiz",r:"C",rm:"C",sq:"Juventus",pr:4,tit:"45%"},
+{nome:"Sulemana I.",r:"C",rm:"M;C",sq:"Atalanta",pr:3,tit:"45%"},
+{nome:"Traorè Hj.",r:"C",rm:"W;T",sq:"Genoa",pr:4,tit:"45%"},
+{nome:"Stankovic A.",r:"C",rm:"M;C",sq:"Inter",pr:4,tit:"45%"},
+{nome:"Perez K.",r:"C",rm:"C;T",sq:"Venezia",pr:4,tit:"45%"},
+{nome:"Vergara",r:"C",rm:"W;T",sq:"Napoli",pr:9,tit:"45%"},
+{nome:"Bakola",r:"C",rm:"C;T",sq:"Sassuolo",pr:5,tit:"45%"},
+{nome:"Diouf",r:"C",rm:"E;C",sq:"Inter",pr:10,tit:"45%"},
+{nome:"Cichella",r:"C",rm:"M;C",sq:"Frosinone",pr:4,tit:"45%"},
+{nome:"Diallo O.",r:"C",rm:"W;A",sq:"Parma",pr:3,tit:"45%"},
+{nome:"Miretti",r:"C",rm:"C;T",sq:"Juventus",pr:4,tit:"45%"},
+{nome:"Musah",r:"C",rm:"C;W",sq:"Milan",pr:2,tit:"45%"},
+{nome:"Adzic",r:"C",rm:"C;T",sq:"Sassuolo",pr:4,tit:"45%"},
+{nome:"Chukwueze",r:"C",rm:"W",sq:"Milan",pr:3,tit:"45%"},
+{nome:"Ondrejka",r:"C",rm:"W;A",sq:"Parma",pr:5,tit:"45%"},
+{nome:"Gilmour",r:"C",rm:"M;C",sq:"Napoli",pr:3,tit:"45%"},
+{nome:"Njie",r:"C",rm:"W;A",sq:"Torino",pr:5,tit:"45%"},
+{nome:"Rovella",r:"C",rm:"M;C",sq:"Lazio",pr:5,tit:"45%"},
+{nome:"Addai",r:"C",rm:"W;A",sq:"Como",pr:3,tit:"45%"},
+{nome:"Zhegrova",r:"C",rm:"W",sq:"Juventus",pr:5,tit:"45%"},
+{nome:"Ngom",r:"C",rm:"M;C",sq:"Lecce",pr:4,tit:"45%"},
+{nome:"Jashari",r:"C",rm:"C",sq:"Milan",pr:4,tit:"45%"},
+{nome:"Gelli F.",r:"C",rm:"C;T",sq:"Frosinone",pr:3,tit:"45%"},
+{nome:"Colombo L.",r:"C",rm:"M;C",sq:"Monza",pr:3,tit:"45%"},
+{nome:"Frattesi",r:"C",rm:"C;T",sq:"Inter",pr:4,tit:"45%"},
+{nome:"Dominguez B.",r:"C",rm:"W;A",sq:"Bologna",pr:3,tit:"45%"},
+{nome:"Chakvetadze",r:"C",rm:"W;T",sq:"Udinese",pr:2,tit:"45%"},
+{nome:"Felici",r:"C",rm:"W",sq:"Cagliari",pr:3,tit:"45%"},
+{nome:"Almqvist",r:"C",rm:"W;A",sq:"Parma",pr:4,tit:"45%"},
+{nome:"Amorim",r:"C",rm:"M;C",sq:"Genoa",pr:4,tit:"45%"},
+{nome:"Fini ",r:"C",rm:"W",sq:"Frosinone",pr:3,tit:"45%"},
+{nome:"Przyborek",r:"C",rm:"W;T",sq:"Lazio",pr:2,tit:"45%"},
+{nome:"Belahyane",r:"C",rm:"M;C",sq:"Lazio",pr:2,tit:"45%"},
+{nome:"Aboukhlal",r:"C",rm:"W;A",sq:"Torino",pr:2,tit:"45%"},
+{nome:"Hasa",r:"C",rm:"C;T",sq:"Frosinone",pr:2,tit:"45%"},
+{nome:"Boloca",r:"C",rm:"M;C",sq:"Sassuolo",pr:2,tit:"45%"},
+{nome:"El Azzouzi O.",r:"C",rm:"M;C",sq:"Bologna",pr:2,tit:"45%"},
+{nome:"Helgason",r:"C",rm:"C;T",sq:"Venezia",pr:3,tit:"45%"},
+{nome:"Zarraga",r:"C",rm:"M;C",sq:"Udinese",pr:2,tit:"45%"},
+{nome:"Venturino",r:"C",rm:"W",sq:"Genoa",pr:2,tit:"45%"},
+{nome:"Duncan",r:"C",rm:"C",sq:"Venezia",pr:2,tit:"45%"},
+{nome:"Ilic",r:"C",rm:"C",sq:"Torino",pr:2,tit:"45%"},
+{nome:"Anjorin",r:"C",rm:"C;T",sq:"Torino",pr:2,tit:"45%"},
+{nome:"Kaba",r:"C",rm:"M;C",sq:"Lecce",pr:1,tit:"45%"},
+{nome:"Camara A.",r:"C",rm:"M;C",sq:"Udinese",pr:2,tit:"45%"},
+{nome:"Cremaschi",r:"C",rm:"E;C",sq:"Parma",pr:2,tit:"45%"},
+{nome:"Gorter",r:"C",rm:"M;C",sq:"Lecce",pr:2,tit:"45%"},
+{nome:"El Azzouzi A.",r:"C",rm:"M;C",sq:"Frosinone",pr:2,tit:"45%"},
+{nome:"Kone B.",r:"C",rm:"C",sq:"Frosinone",pr:2,tit:"45%"},
+{nome:"Iannoni",r:"C",rm:"M;C",sq:"Sassuolo",pr:1,tit:"45%"},
+{nome:"Liteta",r:"C",rm:"M;C",sq:"Cagliari",pr:1,tit:"45%"},
+{nome:"Lahdo",r:"C",rm:"C;T",sq:"Como",pr:1,tit:"45%"},
+{nome:"Fofana Sa.",r:"C",rm:"M;C",sq:"Lecce",pr:1,tit:"45%"},
+{nome:"Dagasso",r:"C",rm:"C",sq:"Venezia",pr:1,tit:"45%"},
+{nome:"Yildiz",r:"A",rm:"A",sq:"Juventus",pr:48,tit:"95%"},
+{nome:"Laurientè",r:"A",rm:"A",sq:"Sassuolo",pr:22,tit:"95%"},
+{nome:"Martinez L.",r:"A",rm:"Pc",sq:"Inter",pr:86,tit:"95%"},
+{nome:"Colombo",r:"A",rm:"Pc",sq:"Genoa",pr:15,tit:"95%"},
+{nome:"Thuram",r:"A",rm:"Pc",sq:"Inter",pr:66,tit:"95%"},
+{nome:"Davis K.",r:"A",rm:"Pc",sq:"Udinese",pr:29,tit:"95%"},
+{nome:"De Ketelaere",r:"A",rm:"A",sq:"Atalanta",pr:26,tit:"95%"},
+{nome:"Douvikas",r:"A",rm:"Pc",sq:"Como",pr:36,tit:"75%"},
+{nome:"Vitinha O.",r:"A",rm:"A",sq:"Genoa",pr:6,tit:"95%"},
+{nome:"Ramos G.",r:"A",rm:"Pc",sq:"Milan",pr:56,tit:"95%"},
+{nome:"Kolo Muani",r:"A",rm:"Pc",sq:"Juventus",pr:53,tit:"95%"},
+{nome:"Pellegrino M.",r:"A",rm:"Pc",sq:"Parma",pr:19,tit:"75%"},
+{nome:"Berardi",r:"A",rm:"A",sq:"Sassuolo",pr:28,tit:"95%"},
+{nome:"Hojlund",r:"A",rm:"Pc",sq:"Napoli",pr:63,tit:"75%"},
+{nome:"Simeone",r:"A",rm:"Pc",sq:"Torino",pr:19,tit:"75%"},
+{nome:"Soulè",r:"A",rm:"A",sq:"Roma",pr:14,tit:"75%"},
+{nome:"Malen",r:"A",rm:"Pc",sq:"Roma",pr:85,tit:"95%"},
+{nome:"Kean",r:"A",rm:"Pc",sq:"Fiorentina",pr:50,tit:"75%"},
+{nome:"Esposito Se.",r:"A",rm:"A",sq:"Cagliari",pr:13,tit:"45%"},
+{nome:"Ghedjemis",r:"A",rm:"W;A",sq:"Frosinone",pr:8,tit:"95%"},
+{nome:"Castro S.",r:"A",rm:"Pc",sq:"Roma",pr:19,tit:"45%"},
+{nome:"Pinamonti",r:"A",rm:"Pc",sq:"Sassuolo",pr:14,tit:"45%"},
+{nome:"Krstovic",r:"A",rm:"Pc",sq:"Atalanta",pr:23,tit:"45%"},
+{nome:"Adams A.",r:"A",rm:"Pc",sq:"Venezia",pr:13,tit:"75%"},
+{nome:"Esposito F.P.",r:"A",rm:"Pc",sq:"Inter",pr:22,tit:"45%"},
+{nome:"Dovbyk",r:"A",rm:"Pc",sq:"Bologna",pr:20,tit:"95%"},
+{nome:"Leao",r:"A",rm:"A",sq:"Milan",pr:29,tit:"45%"},
+{nome:"Giovane",r:"A",rm:"A",sq:"Napoli",pr:3,tit:"45%"},
+{nome:"David",r:"A",rm:"Pc",sq:"Juventus",pr:10,tit:"45%"},
+{nome:"Neres",r:"A",rm:"W;A",sq:"Napoli",pr:7,tit:"75%"},
+{nome:"Yeboah J.",r:"A",rm:"A",sq:"Venezia",pr:8,tit:"75%"},
+{nome:"Stulic",r:"A",rm:"Pc",sq:"Lecce",pr:5,tit:"45%"},
+{nome:"Nkunku",r:"A",rm:"A",sq:"Milan",pr:13,tit:"45%"},
+{nome:"Santos A.",r:"A",rm:"W;A",sq:"Napoli",pr:16,tit:"75%"},
+{nome:"Diao",r:"A",rm:"W;A",sq:"Como",pr:13,tit:"75%"},
+{nome:"Piccoli",r:"A",rm:"Pc",sq:"Fiorentina",pr:6,tit:"45%"},
+{nome:"Bonny",r:"A",rm:"Pc",sq:"Inter",pr:5,tit:"45%"},
+{nome:"Raimondo",r:"A",rm:"Pc",sq:"Frosinone",pr:6,tit:"75%"},
+{nome:"Borrelli",r:"A",rm:"Pc",sq:"Cagliari",pr:3,tit:"45%"},
+{nome:"Raspadori",r:"A",rm:"A",sq:"Atalanta",pr:16,tit:"75%"},
+{nome:"Scamacca",r:"A",rm:"Pc",sq:"Atalanta",pr:30,tit:"45%"},
+{nome:"Mota",r:"A",rm:"A",sq:"Monza",pr:5,tit:"75%"},
+{nome:"Ekhator",r:"A",rm:"A",sq:"Juventus",pr:3,tit:"45%"},
+{nome:"Noslin",r:"A",rm:"A",sq:"Lazio",pr:5,tit:"45%"},
+{nome:"Dia",r:"A",rm:"A",sq:"Lazio",pr:9,tit:"45%"},
+{nome:"Buksa",r:"A",rm:"Pc",sq:"Udinese",pr:2,tit:"45%"},
+{nome:"Zapata D.",r:"A",rm:"Pc",sq:"Torino",pr:5,tit:"45%"},
+{nome:"Dybala",r:"A",rm:"A",sq:"Roma",pr:16,tit:"45%"},
+{nome:"Tourè E.",r:"A",rm:"Pc",sq:"Parma",pr:11,tit:"45%"},
+{nome:"Lukaku",r:"A",rm:"Pc",sq:"Napoli",pr:10,tit:"45%"},
+{nome:"Adams C.",r:"A",rm:"A",sq:"Torino",pr:9,tit:"45%"},
+{nome:"Sulemana K.",r:"A",rm:"A",sq:"Atalanta",pr:5,tit:"45%"},
+{nome:"Geubbels",r:"A",rm:"Pc",sq:"Lecce",pr:6,tit:"45%"},
+{nome:"Dallinga",r:"A",rm:"Pc",sq:"Bologna",pr:6,tit:"45%"},
+{nome:"Mutandwa",r:"A",rm:"Pc",sq:"Cagliari",pr:5,tit:"45%"},
+{nome:"Camarda",r:"A",rm:"Pc",sq:"Milan",pr:5,tit:"45%"},
+{nome:"Petagna",r:"A",rm:"Pc",sq:"Monza",pr:2,tit:"75%"},
+{nome:"Maldini",r:"A",rm:"T;A",sq:"Cagliari",pr:4,tit:"45%"},
+{nome:"Boga",r:"A",rm:"W;A",sq:"Juventus",pr:7,tit:"45%"},
+{nome:"Bowie",r:"A",rm:"Pc",sq:"Sassuolo",pr:9,tit:"45%"},
+{nome:"Frigan",r:"A",rm:"A",sq:"Parma",pr:4,tit:"45%"},
+{nome:"Rrahmani Al.",r:"A",rm:"Pc",sq:"Venezia",pr:5,tit:"45%"},
+{nome:"Lang",r:"A",rm:"A",sq:"Napoli",pr:3,tit:"45%"},
+{nome:"Kvernadze",r:"A",rm:"W;A",sq:"Frosinone",pr:5,tit:"45%"},
+{nome:"Morata",r:"A",rm:"Pc",sq:"Como",pr:3,tit:"45%"},
+{nome:"Gimenez",r:"A",rm:"Pc",sq:"Milan",pr:4,tit:"45%"},
+{nome:"Kuhn",r:"A",rm:"W;A",sq:"Como",pr:3,tit:"45%"},
+{nome:"N'Dri",r:"A",rm:"W;A",sq:"Lecce",pr:4,tit:"45%"},
+{nome:"Adorante",r:"A",rm:"Pc",sq:"Venezia",pr:4,tit:"45%"},
+{nome:"Ratkov",r:"A",rm:"Pc",sq:"Lazio",pr:8,tit:"45%"},
+{nome:"Robinson J.",r:"A",rm:"A",sq:"Monza",pr:3,tit:"45%"},
+{nome:"Havel",r:"A",rm:"Pc",sq:"Genoa",pr:3,tit:"45%"},
+{nome:"Cutrone",r:"A",rm:"Pc",sq:"Monza",pr:8,tit:"45%"},
+{nome:"Elphege",r:"A",rm:"Pc",sq:"Parma",pr:3,tit:"45%"},
+{nome:"Gueye",r:"A",rm:"Pc",sq:"Udinese",pr:2,tit:"45%"},
+{nome:"Lucca",r:"A",rm:"Pc",sq:"Napoli",pr:3,tit:"45%"},
+{nome:"Bayo V.",r:"A",rm:"Pc",sq:"Udinese",pr:2,tit:"45%"},
+{nome:"Varela G.",r:"A",rm:"Pc",sq:"Monza",pr:2,tit:"45%"},
+{nome:"Mendy P.",r:"A",rm:"Pc",sq:"Cagliari",pr:3,tit:"45%"},
+{nome:"Kulenovic",r:"A",rm:"Pc",sq:"Torino",pr:3,tit:"45%"},
+{nome:"Vaz",r:"A",rm:"Pc",sq:"Roma",pr:2,tit:"45%"},
+{nome:"Trepy",r:"A",rm:"Pc",sq:"Cagliari",pr:1,tit:"45%"},
+{nome:"Moro L.",r:"A",rm:"Pc",sq:"Sassuolo",pr:1,tit:"45%"},
+{nome:"Azon",r:"A",rm:"Pc",sq:"Como",pr:1,tit:"45%"},
+{nome:"Albarracin",r:"A",rm:"A",sq:"Cagliari",pr:1,tit:"45%"},
+{nome:"Lisman",r:"A",rm:"W;A",sq:"Venezia",pr:1,tit:"45%"},
+{nome:"Lauberbach",r:"A",rm:"Pc",sq:"Venezia",pr:1,tit:"45%"},
+];
+
+/* ---------------- state ---------------- */
+var defaultState = {
+  teamName: "La mia squadra",
+  mode: "mantra",
+  budget: 500,
+  leagueTeams: 8,
+  roster: {P:3, D:8, C:8, A:6},
+  rows: {},        // rowId -> {ruolo, target, pr, max, offer, paid}
+  opponents: {},    // "r1".."rN" -> {name, slots, spent}
+  lastRivaliUpdateSlots: 0,
+  calledPlayers: {},
+  replan: null,
+  formations: ["3-4-1-2","4-3-3"],
+  notes: ""
+};
+function load(){
+  try{
+    var raw = localStorage.getItem(STORE_KEY);
+    if(!raw) return JSON.parse(JSON.stringify(defaultState));
+    var p = JSON.parse(raw);
+    p.teamName = p.teamName || defaultState.teamName;
+    p.mode = (p.mode === "classic") ? "classic" : "mantra";
+    if(typeof p.budget !== "number") p.budget = 500;
+    if(typeof p.leagueTeams !== "number") p.leagueTeams = 8;
+    p.roster = p.roster || {}; ["P","D","C","A"].forEach(function(k){ if(typeof p.roster[k] !== "number") p.roster[k] = defaultState.roster[k]; });
+    p.rows = p.rows || {};
+    p.opponents = p.opponents || {};
+    if(typeof p.lastRivaliUpdateSlots !== "number") p.lastRivaliUpdateSlots = 0;
+    p.calledPlayers = p.calledPlayers || {};
+    if(typeof p.replan === "undefined") p.replan = null;
+    if(!Array.isArray(p.formations) || p.formations.length !== 2) p.formations = ["3-4-1-2","4-3-3"];
+    if(typeof p.notes !== "string") p.notes = "";
+    return p;
+  }catch(e){ return JSON.parse(JSON.stringify(defaultState)); }
+}
+function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+var state = load();
+
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+
+function rowIds(){
+  var ids = [];
+  ["P","D","C","A"].forEach(function(m){
+    var n = state.roster[m] || 0;
+    for(var i=1;i<=n;i++) ids.push(m+i);
+  });
+  return ids;
+}
+function macroOf(id){ return id.charAt(0); }
+function rowData(id){ return state.rows[id] || {}; }
+function isFilled(id){ var r = rowData(id); return r.paid !== undefined && r.paid !== null && r.paid !== ""; }
+function rowPrice(id){ var r = rowData(id); return isFilled(id) ? (+r.paid||0) : 0; }
+function rowPr(id){ var r = rowData(id); return r.pr!==undefined && r.pr!==null && r.pr!=="" ? +r.pr : 0; }
+function rowMax(id){
+  if(state.replan && state.replan.map[id]!==undefined) return state.replan.map[id];
+  var r = rowData(id);
+  return r.max!==undefined && r.max!==null && r.max!=="" ? +r.max : (rowPr(id) ? maxPriceFor(rowPr(id)) : 0);
+}
+function maxPriceFor(pr){ return pr <= 3 ? pr + 1 : Math.round(pr * 1.3); }
+
+function findListoneByName(name){
+  if(!name) return null;
+  var q = name.trim().toLowerCase();
+  if(!q) return null;
+  for(var i=0;i<LISTONE.length;i++){ if(LISTONE[i].nome.toLowerCase() === q) return LISTONE[i]; }
+  return null;
+}
+function rawTags(ruolo){ return (ruolo||"").split(";").map(function(s){return s.trim();}).filter(Boolean); }
+
+function effectiveRoleTokens(id){
+  var macro = macroOf(id);
+  if(state.mode === "classic") return [macro];
+  var r = rowData(id);
+  if(r.ruolo && r.ruolo.trim()) return rawTags(r.ruolo);
+  var lst = findListoneByName(r.target);
+  if(lst) return rawTags(lst.rm);
+  return [];
+}
+
+/* ---------------- derived: budget ---------------- */
+function mySpent(){ return rowIds().reduce(function(a,id){ return a + rowPrice(id); },0); }
+function myBudget(){ return state.budget||0; }
+function myResidual(){ return myBudget() - mySpent(); }
+function slotsPresi(){ return rowIds().filter(isFilled).length; }
+function slotsTotal(){ return rowIds().length; }
+function pianoSuVuoti(){ return rowIds().reduce(function(a,id){ return a + (isFilled(id) ? 0 : rowPr(id)); },0); }
+function margine(){ return myResidual() - pianoSuVuoti(); }
+function sumMaxUnfilled(){ return rowIds().reduce(function(a,id){ return a + (isFilled(id) ? 0 : rowMax(id)); },0); }
+function computeReplan(){
+  var totalMax = sumMaxUnfilled();
+  if(totalMax <= 0) return null;
+  var scale = Math.max(0, myResidual() / totalMax);
+  var map = {};
+  rowIds().forEach(function(id){
+    if(isFilled(id)) return;
+    var baseMax = rowData(id).max!==undefined && rowData(id).max!==null && rowData(id).max!=="" ? +rowData(id).max : (rowPr(id)?maxPriceFor(rowPr(id)):0);
+    map[id] = Math.max(1, Math.round(baseMax * scale));
+  });
+  return { scale:scale, atSlots:slotsPresi(), map:map };
+}
+function fasciaFor(id, offerVal){
+  if(offerVal === null || offerVal === undefined || offerVal === "" || isNaN(offerVal)) return null;
+  var pr = rowPr(id), max = rowMax(id);
+  if(pr && offerVal <= pr) return {cls:"ok", label:"OK"};
+  if(max && offerVal <= max) return {cls:"rilancio", label:"Rilancia"};
+  if(!pr && !max) return null;
+  return {cls:"stop", label:"Stop"};
+}
+
+/* ---------------- derived: coverage ---------------- */
+function formationRoleCounts(name){
+  var counts = {};
+  (ALL_FORMATIONS[name]||[]).forEach(function(row){ row.forEach(function(box){
+    box.roles.forEach(function(role){ if(role!=="Por") counts[role]=(counts[role]||0)+1; });
+  });});
+  return counts;
+}
+function coverageTargetsMantra(){
+  var f1 = formationRoleCounts(state.formations[0]);
+  var f2 = formationRoleCounts(state.formations[1]);
+  var all = {};
+  Object.keys(f1).forEach(function(r){ all[r]=true; });
+  Object.keys(f2).forEach(function(r){ all[r]=true; });
+  var targets = {};
+  Object.keys(all).forEach(function(r){ targets[r] = Math.max(f1[r]||0, f2[r]||0); });
+  return targets;
+}
+function coverageCountsMantra(){
+  var counts = {};
+  rowIds().forEach(function(id){
+    if(!isFilled(id)) return;
+    effectiveRoleTokens(id).forEach(function(t){ if(t!=="Por") counts[t]=(counts[t]||0)+1; });
+  });
+  return counts;
+}
+
+/* ---------------- render: scoreboard ---------------- */
+function renderScoreboard(){
+  var el = document.getElementById("scoreboard");
+  var res = myResidual(), mar = margine();
+  el.innerHTML =
+    '<div class="stat-tile"><div class="eyebrow">Budget</div><div class="val num">'+myBudget()+'</div></div>'+
+    '<div class="stat-tile"><div class="eyebrow">Speso</div><div class="val num">'+mySpent()+'</div></div>'+
+    '<div class="stat-tile hero"><div class="eyebrow">Residuo</div><div class="val num">'+res+'</div></div>'+
+    '<div class="stat-tile"><div class="eyebrow">Slot presi</div><div class="val num">'+slotsPresi()+'/'+slotsTotal()+'</div></div>'+
+    '<div class="stat-tile"><div class="eyebrow">Piano su vuoti</div><div class="val num">'+pianoSuVuoti()+'</div></div>'+
+    '<div class="stat-tile'+(mar<0?" crit":"")+'"><div class="eyebrow">Margine</div><div class="val num">'+mar+'</div></div>';
+  document.getElementById("brandSub").textContent =
+    (state.mode==="classic"?"Classic":"Mantra") + " · lega a " + state.leagueTeams + " · " + myBudget() + " crediti · rosa da " + slotsTotal();
+}
+
+function renderRules(){
+  document.getElementById("rulesList").innerHTML = RULES.map(function(r,i){
+    return '<div class="rule-item"><span class="rule-num">'+(i+1)+'</span><span>'+esc(r)+'</span></div>';
+  }).join("");
+}
+
+function renderCoverage(){
+  var wrap = document.getElementById("coverageBars");
+  if(state.mode === "classic"){
+    var html = "";
+    ["P","D","C","A"].forEach(function(m){
+      var min = state.roster[m]||0;
+      var have = rowIds().filter(function(id){ return macroOf(id)===m && isFilled(id); }).length;
+      var pct = min ? Math.min(100, Math.round(have/min*100)) : 0;
+      var ok = have>=min;
+      html += '<div class="rolebar-row">'+
+        '<span style="font-weight:700;font-size:.72rem;">'+m+'</span>'+
+        '<div class="rolebar-track"><div class="rolebar-fill" style="width:'+pct+'%;background:'+(ok?"var(--good)":"var(--accent)")+'"></div></div>'+
+        '<span class="rolebar-count num">'+have+'/'+min+'</span>'+
+        '<span class="rolebar-status '+(ok?"st-ok":"st-manca")+'">'+(ok?"OK":"MANCA")+'</span>'+
+      '</div>';
+    });
+    wrap.innerHTML = html;
+    return;
+  }
+  var targets = coverageTargetsMantra();
+  var counts = coverageCountsMantra();
+  var cats = Object.keys(targets).sort();
+  wrap.innerHTML = cats.map(function(cat){
+    var min = targets[cat], have = counts[cat]||0;
+    var pct = min ? Math.min(100, Math.round(have/min*100)) : 0;
+    var ok = have>=min;
+    return '<div class="rolebar-row">'+
+      '<span style="font-weight:700;font-size:.72rem;">'+esc(cat)+'</span>'+
+      '<div class="rolebar-track"><div class="rolebar-fill" style="width:'+pct+'%;background:'+(ok?"var(--good)":"var(--accent)")+'"></div></div>'+
+      '<span class="rolebar-count num">'+have+'/'+min+'</span>'+
+      '<span class="rolebar-status '+(ok?"st-ok":"st-manca")+'">'+(ok?"OK":"MANCA")+'</span>'+
+    '</div>';
+  }).join("") || '<div class="search-hint">Scegli due moduli nel tab Schieramento per vedere gli obiettivi di copertura.</div>';
+}
+
+/* ---------------- render: griglia ---------------- */
+function renderGridHeader(){
+  var mantraCols = state.mode === "mantra" ? '<th>Ruolo</th>' : '';
+  document.getElementById("gridHeaderRow").innerHTML =
+    '<th></th>'+mantraCols+'<th>Obiettivo</th><th>Pr.</th><th>Max</th><th>Offerta</th><th>Fascia</th><th>Pagato</th><th>Stato</th>';
+}
+function renderSlots(){
+  var body = document.getElementById("slotsBody");
+  var html = "";
+  var curMacro = "";
+  var colCount = state.mode==="mantra" ? 8 : 7;
+  rowIds().forEach(function(id){
+    var m = macroOf(id);
+    if(m !== curMacro){
+      curMacro = m;
+      html += '<tr class="section-row"><td colspan="'+colCount+'">'+esc(MACRO_LABEL[m])+'</td></tr>';
+    }
+    var r = rowData(id);
+    var filled = isFilled(id);
+    var pr = rowPr(id), max = rowMax(id);
+    var isReplanned = !filled && state.replan && state.replan.map[id]!==undefined && state.replan.map[id] !== (r.max!==undefined&&r.max!==null&&r.max!==""?+r.max:(pr?maxPriceFor(pr):0));
+    var overMax = filled && max && r.paid > max;
+    var rowClass = filled ? (overMax ? "over-max" : "filled") : "";
+    var offerVal = r.offer===undefined||r.offer===null ? "" : r.offer;
+    var fascia = fasciaFor(id, offerVal===""?null:+offerVal);
+    var fasciaCell = fascia ? '<span class="fascia-badge '+fascia.cls+'">'+fascia.label+'</span>' : '<span class="plan-alt">—</span>';
+    var stato = !filled ? '<span class="stato-badge">da fare</span>'
+      : (overMax ? '<span class="stato-badge overmax">oltre max</span>' : '<span class="stato-badge fatto">in rosa</span>');
+    var mantraCell = state.mode==="mantra"
+      ? '<td><input class="role-input" data-rowfield="ruolo" data-rowid="'+id+'" placeholder="es. Dc;E" value="'+esc(r.ruolo||"")+'" list="mantraRoleList"></td>'
+      : "";
+    html += '<tr class="'+rowClass+'">'+
+      '<td class="slot-n"><span class="grp-chip grp-dif" style="background:var(--text-muted);">'+id+'</span></td>'+
+      mantraCell+
+      '<td><input class="target-input" data-rowfield="target" data-rowid="'+id+'" placeholder="Nome giocatore" value="'+esc(r.target||"")+'" list="listoneNames"></td>'+
+      '<td><input class="num-input num" type="number" min="0" data-rowfield="pr" data-rowid="'+id+'" value="'+(r.pr!==undefined&&r.pr!==null?r.pr:"")+'" placeholder="—"></td>'+
+      '<td><input class="num-input num'+(isReplanned?" replanned":"")+'" type="number" min="0" data-rowfield="max" data-rowid="'+id+'" value="'+(max||"")+'" placeholder="—"'+(isReplanned?' title="Ripianificato"':"")+'></td>'+
+      '<td><input class="offer-input num" type="number" min="0" data-rowfield="offer" data-rowid="'+id+'" value="'+esc(offerVal)+'" placeholder="—"></td>'+
+      '<td>'+fasciaCell+'</td>'+
+      '<td><input class="paid-input num" type="number" min="0" data-rowfield="paid" data-rowid="'+id+'" value="'+(filled?r.paid:"")+'" placeholder="—"></td>'+
+      '<td>'+stato+'</td>'+
+    '</tr>';
+  });
+  body.innerHTML = html;
+  document.getElementById("slotCount").textContent = slotsPresi()+"/"+slotsTotal()+" presi";
+}
+
+function renderReplanStatus(){
+  var statusEl = document.getElementById("replanStatus");
+  var resetBtn = document.getElementById("replanResetBtn");
+  if(state.replan){
+    var pct = Math.round(state.replan.scale * 100);
+    statusEl.textContent = "Ripianificato dopo " + state.replan.atSlots + "/" + slotsTotal() + " slot · rilanci al " + pct + "% del piano originale";
+    resetBtn.style.display = "";
+  } else {
+    statusEl.textContent = "Piano originale";
+    resetBtn.style.display = "none";
+  }
+}
+
+/* ---------------- render: fasce/regole ---------------- */
+function renderFasceConsigli(){
+  document.getElementById("fasceScale").innerHTML = FASCE_SCALA.map(function(r){
+    return '<div class="fascia-scale-row"><strong>'+esc(r[0])+'</strong><span>'+r[1]+'</span></div>';
+  }).join("");
+  document.querySelector("#situazioniTable tbody").innerHTML = SITUAZIONI.map(function(r){
+    return '<tr><td>'+esc(r[0])+'</td><td class="note-col">'+esc(r[1])+'</td></tr>';
+  }).join("");
+}
+
+/* ---------------- render: liste per ruolo / ricerca ---------------- */
+function populateLprRoleSelect(){
+  var sel = document.getElementById("lprRole");
+  var cur = sel.value;
+  if(state.mode === "classic"){
+    sel.innerHTML = '<option value="">Tutti i ruoli</option>'+
+      '<option value="P">Portieri</option><option value="D">Difensori</option>'+
+      '<option value="C">Centrocampisti</option><option value="A">Attaccanti</option>';
+  } else {
+    sel.innerHTML = '<option value="">Tutti i ruoli</option>'+
+      MANTRA_ROLE_OPTIONS.map(function(o){ return '<option value="'+o[0]+'">'+esc(o[1])+'</option>'; }).join("");
+  }
+  if([...sel.options].some(function(o){return o.value===cur;})) sel.value = cur;
+}
+function renderListePerRuolo(){
+  var roleSel = document.getElementById("lprRole").value;
+  var soloTit = document.getElementById("lprSoloTitolari").checked;
+  var nascondiChiamati = document.getElementById("lprNascondiChiamati").checked;
+  var list = LISTONE.filter(function(p){
+    if(roleSel){
+      if(state.mode === "classic"){ if(p.r !== roleSel) return false; }
+      else { if(rawTags(p.rm).indexOf(roleSel) < 0) return false; }
+    }
+    if(soloTit && p.tit === "45%") return false;
+    if(nascondiChiamati && state.calledPlayers[p.nome]) return false;
+    return true;
+  }).slice().sort(function(a,b){ return b.pr - a.pr; });
+  document.getElementById("lprCount").textContent = list.length + " giocatori";
+  document.querySelector("#lprTable tbody").innerHTML = list.map(function(p){
+    var called = !!state.calledPlayers[p.nome];
+    return '<tr class="'+(called?"called-row":"")+'"><td><input type="checkbox" class="called-check" data-called="'+esc(p.nome)+'" '+(called?"checked":"")+' title="Segna come già chiamato"></td><td>'+esc(p.nome)+'</td><td>'+esc(state.mode==="classic"?p.r:p.rm)+'</td><td>'+esc(p.sq)+'</td><td class="num price-cell">'+p.pr+'</td><td class="num max-val">'+maxPriceFor(p.pr)+'</td><td>'+p.tit+'</td></tr>';
+  }).join("");
+}
+
+var listoneDatalist = document.createElement("datalist");
+listoneDatalist.id = "listoneNames";
+listoneDatalist.innerHTML = LISTONE.map(function(p){ return '<option value="'+esc(p.nome)+'">'; }).join("");
+document.body.appendChild(listoneDatalist);
+
+var mantraRoleDatalist = document.createElement("datalist");
+mantraRoleDatalist.id = "mantraRoleList";
+mantraRoleDatalist.innerHTML = MANTRA_ROLE_OPTIONS.map(function(o){ return '<option value="'+o[0]+'">'; }).join("");
+document.body.appendChild(mantraRoleDatalist);
+
+var lastListoneQuery = "";
+function renderListoneSearch(query){
+  var box = document.getElementById("listoneResults");
+  if(!query){ box.innerHTML = '<div class="search-hint">Digita un nome o una squadra per cercare fra i 496 quotati.</div>'; return; }
+  var q = query.toLowerCase();
+  var res = LISTONE.filter(function(p){ return p.nome.toLowerCase().indexOf(q)>=0 || p.sq.toLowerCase().indexOf(q)>=0; }).slice(0,40);
+  if(!res.length){ box.innerHTML = '<div class="search-hint">Nessun risultato.</div>'; return; }
+  box.innerHTML = '<table class="ref-table"><thead><tr><th></th><th>Nome</th><th>Ruolo</th><th>Squadra</th><th>Pr.</th><th>Max</th><th>Tit.</th></tr></thead><tbody>' +
+    res.map(function(p){
+      var called = !!state.calledPlayers[p.nome];
+      return '<tr class="'+(called?"called-row":"")+'"><td><input type="checkbox" class="called-check" data-called="'+esc(p.nome)+'" '+(called?"checked":"")+' title="Segna come già chiamato"></td><td>'+esc(p.nome)+'</td><td>'+esc(state.mode==="classic"?p.r:p.rm)+'</td><td>'+esc(p.sq)+'</td><td class="num">'+p.pr+'</td><td class="num max-val">'+maxPriceFor(p.pr)+'</td><td>'+p.tit+'</td></tr>';
+    }).join("") + '</tbody></table>';
+}
+function toggleCalled(name, checked){
+  if(checked) state.calledPlayers[name] = true; else delete state.calledPlayers[name];
+  save();
+  renderListePerRuolo();
+  renderListoneSearch(lastListoneQuery);
+}
+
+/* ---------------- render: rivali ---------------- */
+function rivalIds(){ var ids=[]; for(var i=1;i<=Math.max(0,(state.leagueTeams||1)-1);i++) ids.push("r"+i); return ids; }
+function rivalData(id){
+  if(!state.opponents[id]) state.opponents[id] = {name:"Rivale "+id.slice(1), slots:0, spent:0};
+  return state.opponents[id];
+}
+function renderRivali(){
+  document.getElementById("rivaliEyebrow").textContent = rivalIds().length + " squadre · " + myBudget() + " cr.";
+  var tbody = document.querySelector("#rivaliTable tbody");
+  tbody.innerHTML = rivalIds().map(function(id){
+    var o = rivalData(id);
+    var residuo = myBudget() - (+o.spent||0);
+    var slotsLeft = Math.max(1, slotsTotal() - (+o.slots||0));
+    var perSlot = Math.floor(residuo / slotsLeft);
+    var cls = perSlot <= Math.round(myBudget()*0.01) ? "low" : perSlot <= Math.round(myBudget()*0.025) ? "mid" : "ok";
+    return '<tr>'+
+      '<td><input class="riv-input riv-name" data-riv="'+id+'" data-field="name" value="'+esc(o.name)+'"></td>'+
+      '<td><input class="riv-input num" type="number" min="0" data-riv="'+id+'" data-field="slots" value="'+(o.slots||0)+'" style="width:38px"></td>'+
+      '<td><input class="riv-input num" type="number" min="0" data-riv="'+id+'" data-field="spent" value="'+(o.spent||0)+'" style="width:44px"></td>'+
+      '<td class="num" style="'+(residuo<0?"color:var(--critical);font-weight:700;":"")+'">'+residuo+'</td>'+
+      '<td class="num riv-perslot '+cls+'">'+perSlot+'</td>'+
+    '</tr>';
+  }).join("");
+}
+function renderRivaliReminder(){
+  var diff = slotsPresi() - (state.lastRivaliUpdateSlots||0);
+  var el = document.getElementById("rivaliReminder");
+  if(diff >= 3){
+    el.style.display = "flex";
+    document.getElementById("rivaliReminderText").textContent =
+      "Hai preso " + diff + " giocatori dall'ultimo aggiornamento — controlla e aggiorna i rivali.";
+  } else {
+    el.style.display = "none";
+  }
+}
+
+/* ---------------- render: schieramento ---------------- */
+function populateFormationSelects(){
+  ["formSel1","formSel2"].forEach(function(selId, idx){
+    var sel = document.getElementById(selId);
+    sel.innerHTML = FORMATION_NAMES.map(function(n){ return '<option value="'+n+'">'+n+'</option>'; }).join("");
+    sel.value = state.formations[idx];
+  });
+}
+function playersForBox(box){
+  return rowIds().filter(function(id){
+    if(!isFilled(id)) return false;
+    var tokens = effectiveRoleTokens(id);
+    if(state.mode === "classic"){
+      var macroRoles = box.roles.map(function(r){ return MACRO_MAP[r]||r; });
+      return tokens.some(function(t){ return macroRoles.indexOf(t)>=0; });
+    }
+    return tokens.some(function(t){ return box.roles.indexOf(t)>=0; });
+  }).map(function(id){ return {name: rowData(id).target || "(senza nome)", price: rowPrice(id)}; });
+}
+function renderPitch(containerId, formationName){
+  var layout = ALL_FORMATIONS[formationName];
+  if(!layout){ document.getElementById(containerId).innerHTML = ""; return; }
+  var html = layout.map(function(row){
+    var boxes = row.map(function(box){
+      var label = state.mode==="classic" ? (MACRO_MAP[box.roles[0]]||box.label) : box.label;
+      var players = playersForBox(box);
+      var inner = players.length
+        ? players.map(function(p){ return '<div class="pname">'+esc(p.name)+' <span class="ppos">('+p.price+' cr)</span></div>'; }).join("")
+        : '<div class="empty">— nessuno preso —</div>';
+      return '<div class="pitch-box"><div class="lbl">'+esc(label)+'</div><div class="plist">'+inner+'</div></div>';
+    }).join("");
+    return '<div class="pitch-row">'+boxes+'</div>';
+  }).join("");
+  document.getElementById(containerId).innerHTML = html;
+}
+function renderSchieramento(){
+  document.getElementById("pitch1Title").textContent = state.formations[0];
+  document.getElementById("pitch2Title").textContent = state.formations[1];
+  renderPitch("pitch1", state.formations[0]);
+  renderPitch("pitch2", state.formations[1]);
+}
+
+/* ---------------- master render ---------------- */
+function renderAll(){
+  renderScoreboard(); renderRules(); renderGridHeader(); renderSlots(); renderCoverage();
+  renderReplanStatus(); renderRivaliReminder();
+}
+
+/* ---------------- setup events ---------------- */
+document.getElementById("teamName").value = state.teamName;
+document.getElementById("teamName").addEventListener("input", function(e){ state.teamName = e.target.value; save(); });
+
+document.getElementById("cfgMode").value = state.mode;
+document.getElementById("cfgBudget").value = state.budget;
+document.getElementById("cfgTeams").value = state.leagueTeams;
+document.getElementById("cfgP").value = state.roster.P;
+document.getElementById("cfgD").value = state.roster.D;
+document.getElementById("cfgC").value = state.roster.C;
+document.getElementById("cfgA").value = state.roster.A;
+document.getElementById("notesArea").value = state.notes;
+
+document.getElementById("cfgMode").addEventListener("change", function(e){
+  state.mode = e.target.value; save();
+  renderAll(); populateLprRoleSelect(); renderListePerRuolo(); renderListoneSearch(lastListoneQuery); renderSchieramento();
+});
+document.getElementById("cfgBudget").addEventListener("input", function(e){
+  state.budget = parseInt(e.target.value,10)||0; save(); renderAll(); renderRivali();
+});
+document.getElementById("cfgTeams").addEventListener("input", function(e){
+  state.leagueTeams = Math.max(2, parseInt(e.target.value,10)||2); save(); renderRivali();
+});
+["P","D","C","A"].forEach(function(m){
+  document.getElementById("cfg"+m).addEventListener("input", function(e){
+    state.roster[m] = Math.max(0, parseInt(e.target.value,10)||0); save(); renderAll();
+  });
+});
+document.getElementById("notesArea").addEventListener("input", function(e){ state.notes = e.target.value; save(); });
+
+/* ---------------- griglia events ---------------- */
+document.getElementById("slotsBody").addEventListener("input", function(e){
+  var t = e.target;
+  var field = t.getAttribute("data-rowfield"), id = t.getAttribute("data-rowid");
+  if(!field) return;
+  state.rows[id] = state.rows[id] || {};
+  if(field === "target" || field === "ruolo"){
+    state.rows[id][field] = t.value;
+    save();
+    if(field === "ruolo"){ renderCoverage(); }
+  } else if(field === "offer"){
+    state.rows[id].offer = t.value;
+    save();
+    var fascia = fasciaFor(id, t.value===""?null:+t.value);
+    var cell = t.closest("tr").querySelector("td:nth-child("+(state.mode==="mantra"?6:5)+")");
+    if(cell) cell.innerHTML = fascia ? '<span class="fascia-badge '+fascia.cls+'">'+fascia.label+'</span>' : '<span class="plan-alt">—</span>';
+  } else {
+    state.rows[id][field] = t.value === "" ? "" : (parseFloat(t.value)||0);
+    save();
+    renderScoreboard(); renderCoverage(); renderRivaliReminder();
+  }
+});
+document.getElementById("slotsBody").addEventListener("change", function(e){
+  var field = e.target.getAttribute("data-rowfield");
+  if(field === "pr" || field === "max" || field === "paid" || field === "target" || field === "ruolo"){ renderSlots(); }
+});
+
+document.getElementById("replanBtn").addEventListener("click", function(){
+  var rp = computeReplan();
+  if(!rp){ alert("Non ci sono più obiettivi da ripianificare."); return; }
+  state.replan = rp; save(); renderSlots(); renderReplanStatus();
+});
+document.getElementById("replanResetBtn").addEventListener("click", function(){
+  state.replan = null; save(); renderSlots(); renderReplanStatus();
+});
+
+/* ---------------- liste per ruolo / ricerca events ---------------- */
+populateLprRoleSelect();
+document.getElementById("lprRole").addEventListener("change", renderListePerRuolo);
+document.getElementById("lprSoloTitolari").addEventListener("change", renderListePerRuolo);
+document.getElementById("lprNascondiChiamati").addEventListener("change", renderListePerRuolo);
+document.querySelector("#lprTable").addEventListener("change", function(e){
+  var name = e.target.getAttribute("data-called");
+  if(name!==null) toggleCalled(name, e.target.checked);
+});
+document.getElementById("listoneSearch").addEventListener("input", function(e){
+  lastListoneQuery = e.target.value.trim();
+  renderListoneSearch(lastListoneQuery);
+});
+document.getElementById("listoneResults").addEventListener("change", function(e){
+  var name = e.target.getAttribute("data-called");
+  if(name!==null) toggleCalled(name, e.target.checked);
+});
+renderListoneSearch("");
+
+/* ---------------- rivali events ---------------- */
+document.querySelector("#rivaliTable tbody").addEventListener("input", function(e){
+  var idx = e.target.getAttribute("data-riv"), field = e.target.getAttribute("data-field");
+  if(idx===null) return;
+  var o = rivalData(idx);
+  if(field === "name") o.name = e.target.value;
+  else o[field] = e.target.value === "" ? 0 : (parseInt(e.target.value,10)||0);
+  save();
+  if(field !== "name"){
+    var tr = e.target.closest("tr");
+    var residuo = myBudget() - (+o.spent||0);
+    var slotsLeft = Math.max(1, slotsTotal() - (+o.slots||0));
+    var perSlot = Math.floor(residuo / slotsLeft);
+    var cls = perSlot <= Math.round(myBudget()*0.01) ? "low" : perSlot <= Math.round(myBudget()*0.025) ? "mid" : "ok";
+    tr.children[3].textContent = residuo;
+    tr.children[3].style.cssText = residuo<0 ? "color:var(--critical);font-weight:700;" : "";
+    tr.children[4].textContent = perSlot;
+    tr.children[4].className = "num riv-perslot " + cls;
+  }
+});
+document.getElementById("rivaliReminderBtn").addEventListener("click", function(){
+  state.lastRivaliUpdateSlots = slotsPresi();
+  save();
+  renderRivaliReminder();
+});
+
+/* ---------------- schieramento events ---------------- */
+populateFormationSelects();
+document.getElementById("formSel1").addEventListener("change", function(e){ state.formations[0]=e.target.value; save(); renderSchieramento(); renderCoverage(); });
+document.getElementById("formSel2").addEventListener("change", function(e){ state.formations[1]=e.target.value; save(); renderSchieramento(); renderCoverage(); });
+
+document.querySelector(".tabbar").addEventListener("click", function(e){
+  var btn = e.target.closest(".tab-btn");
+  if(!btn) return;
+  document.querySelectorAll(".tab-btn").forEach(function(b){ b.classList.toggle("active", b===btn); });
+  var tab = btn.getAttribute("data-tab");
+  document.getElementById("viewAsta").style.display = tab === "asta" ? "" : "none";
+  document.getElementById("viewSchieramento").style.display = tab === "schieramento" ? "" : "none";
+  if(tab === "schieramento") renderSchieramento();
+});
+
+/* ---------------- footer actions ---------------- */
+document.getElementById("resetBtn").addEventListener("click", function(){
+  if(confirm("Cancellare tutti gli obiettivi e le assegnazioni dell'asta? Le impostazioni di lega restano. L'azione non è reversibile.")){
+    var keepConfig = { teamName: state.teamName, mode: state.mode, budget: state.budget, leagueTeams: state.leagueTeams, roster: state.roster, notes: state.notes };
+    state = JSON.parse(JSON.stringify(defaultState));
+    Object.assign(state, keepConfig);
+    save();
+    renderAll(); renderRivali(); populateLprRoleSelect(); renderListePerRuolo(); renderListoneSearch(""); renderSchieramento();
+  }
+});
+document.getElementById("exportBtn").addEventListener("click", function(){
+  var rows = [["Slot","Ruolo","Obiettivo","Prezzo atteso","Prezzo max","Pagato","Stato"]];
+  rowIds().forEach(function(id){
+    var r = rowData(id);
+    var filled = isFilled(id);
+    rows.push([id, state.mode==="mantra"?(r.ruolo||""):macroOf(id), r.target||"", rowPr(id)||"", rowMax(id)||"", filled?r.paid:"", filled?"in rosa":"da fare"]);
+  });
+  var csv = rows.map(function(r){ return r.map(function(c){ return '"'+String(c).replace(/"/g,'""')+'"'; }).join(","); }).join("\n");
+  var blob = new Blob([csv], {type:"text/csv;charset=utf-8;"});
+  var a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = "rosa_asta_" + (state.teamName||"squadra").replace(/\s+/g,"_") + ".csv";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+});
+
+/* ---------------- init ---------------- */
+renderAll();
+renderFasceConsigli();
+renderListePerRuolo();
+renderRivali();
+renderSchieramento();
+})();
+</script>
