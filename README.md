@@ -1,8 +1,8 @@
-# ⚽ Plancia Asta Fantacalcio
+# ⚽ Gestionale Asta Fantacalcio
 
 Uno strumento gratuito e autosufficiente per gestire l'asta del fantacalcio in tempo reale — budget, obiettivi per ruolo, copertura della rosa e schieramento, tutto in un'unica pagina HTML che gira nel browser, senza installazioni.
 
-**[👉 Apri la demo live](#)** *(sostituisci con il link GitHub Pages una volta pubblicato)*
+**[👉 Apri la demo live](https://scottosilvano90-collab.github.io/gestionale-asta-fantacalcio/)**
 
 ## Cosa fa
 
@@ -20,25 +20,25 @@ Tutti i dati restano **nel browser di chi lo usa** (localStorage): niente server
 
 ## Come si usa
 
-1. Apri `index.html` (o il link della demo live) nel browser.
+1. Apri la [demo live](https://scottosilvano90-collab.github.io/gestionale-asta-fantacalcio/) oppure scarica `index.html` e aprilo nel browser.
 2. Compila il pannello **Impostazioni lega** in cima: modalità, crediti, squadre, composizione rosa.
 3. Riempi la griglia con i tuoi obiettivi mentre prepari l'asta.
 4. Durante l'asta: aggiorna prezzo pagato quando prendi un giocatore, usa **Ripianifica strategia** ogni tanto, tieni aggiornato il pannello Rivali.
 
-## Pubblicare la tua copia
+## Pubblicare la tua copia (fork o repo tuo)
 
 Questo è un singolo file HTML senza dipendenze esterne: basta caricarlo su GitHub e attivare **GitHub Pages** per avere un link pubblico da condividere.
 
 ```bash
 git init
 git add .
-git commit -m "Prima versione plancia asta fantacalcio"
+git commit -m "Prima versione gestionale asta fantacalcio"
 git branch -M main
 git remote add origin https://github.com/<tuo-utente>/<nome-repo>.git
 git push -u origin main
 ```
 
-Poi, dalle impostazioni del repository su GitHub: **Settings → Pages → Source: main branch** — il link comparirà in cima alla stessa pagina.
+Poi, dalle impostazioni del repository su GitHub: **Settings → Pages → Source: main branch, cartella `/ (root)`** — il link comparirà in cima alla stessa pagina (ci mette qualche minuto ad attivarsi la prima volta).
 
 ## Licenza
 
