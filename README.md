@@ -1,5 +1,9 @@
 # ⚽ Gestionale Asta Fantacalcio
 
+![GitHub Pages](https://img.shields.io/badge/demo-live-2F7D52?style=flat-square)
+![License: MIT](https://img.shields.io/badge/license-MIT-C77F1F?style=flat-square)
+![No build step](https://img.shields.io/badge/dipendenze-zero-2E6CA6?style=flat-square)
+
 Uno strumento gratuito e autosufficiente per gestire l'asta del fantacalcio in tempo reale — budget, obiettivi per ruolo, copertura della rosa e schieramento, tutto in un'unica pagina HTML che gira nel browser, senza installazioni.
 
 **[👉 Apri la demo live](https://scottosilvano90-collab.github.io/gestionale-asta-fantacalcio/)**
@@ -40,6 +44,10 @@ git push -u origin main
 
 Poi, dalle impostazioni del repository su GitHub: **Settings → Pages → Source: main branch, cartella `/ (root)`** — il link comparirà in cima alla stessa pagina (ci mette qualche minuto ad attivarsi la prima volta).
 
+## Contribuire
+
+Se ti manca un modulo, un ruolo, o hai un'idea per migliorarlo, apri pure una [Issue](https://github.com/scottosilvano90-collab/gestionale-asta-fantacalcio/issues) o una Pull Request.
+
 ## Licenza
 
-Fai quello che vuoi con questo file: usalo, modificalo, condividilo con la tua lega.
+[MIT](LICENSE) — fai quello che vuoi con questo file: usalo, modificalo, condividilo con la tua lega.
